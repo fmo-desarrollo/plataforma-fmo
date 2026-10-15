@@ -65,6 +65,29 @@ function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRec
       setEditing(null);
       return;
     }
+    if (!isNew) {
+      // Editar un bloque existente: se crean todos los días marcados (antes solo
+      // quedaba el primero) y, si es de una serie, el cambio aplica a esta semana
+      // y a las siguientes de la serie.
+      const campos = { ...data, _new: undefined, porProf: soloAgregar ? true : data.porProf, days: selDays };
+      if (data.seriesId) {
+        const todas = (horarios && horarios[prof.nombre]) || {};
+        const semanas = Object.keys(todas).filter(k => k >= wk && (todas[k] || []).some(x => x.seriesId === data.seriesId));
+        if (!semanas.includes(wk)) semanas.push(wk);
+        semanas.forEach(k => {
+          const base = k === wk ? slots : (todas[k] || []);
+          const previos = base.filter(x => x.seriesId === data.seriesId);
+          const resto = base.filter(x => x.seriesId !== data.seriesId);
+          const nuevos = selDays.map(dy => { const p = previos.find(x => x.day === dy); return { ...campos, day: dy, id: p ? p.id : data.seriesId + '-' + k + '-' + dy }; });
+          onChange(prof.nombre, k, [...resto, ...nuevos]);
+        });
+      } else {
+        const resto = slots.filter(x => x.id !== data.id);
+        commit([...resto, ...selDays.map((dy, i) => ({ ...campos, day: dy, id: i === 0 ? data.id : data.id + '-d' + dy }))]);
+      }
+      setEditing(null);
+      return;
+    }
     let next = slots.filter(s => s.id !== data.id);
     next.push({ ...data, _new: undefined, porProf: soloAgregar ? true : data.porProf, id: data.id || ('slot-' + Date.now()), day: selDays[0] });
     commit(next);

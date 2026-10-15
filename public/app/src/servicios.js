@@ -140,16 +140,28 @@
       timers[k] = setTimeout(() => subir(k), 1500);
     }
   };
-  // Al volver a la pestaña: ¿alguien más guardó?
-  window.addEventListener('focus', async () => {
-    if (Date.now() - S.ultimaLectura < 60000) return;
+  /* Revisión periódica (cada 2 minutos y al volver a la pestaña):
+     · ¿alguien más guardó?  → aviso «Hay cambios nuevos de otras personas».
+     · ¿se publicó una versión nueva de la plataforma? → aviso para recargar, así
+       nadie sigue editando con un código viejo. */
+  async function revisar() {
+    if (Date.now() - S.ultimaLectura < 30000) return;
     S.ultimaLectura = Date.now();
     try {
       const r = await fetch(C.datosEndpoint + '?solo=versiones', { credentials: 'include' });
-      if (!r.ok) return;
-      const v = await r.json();
-      if (SYNC_KEYS.some(k => (v[k] || 0) > (ver[k] || 0))) { S.cambiosRemotos = true; avisar(); }
+      if (r.ok) {
+        const v = await r.json();
+        if (SYNC_KEYS.some(k => (v[k] || 0) > (ver[k] || 0))) { S.cambiosRemotos = true; avisar(); }
+      }
     } catch (e) {}
-  });
+    try {
+      if (!C.version) return;
+      const h = await fetch(location.pathname, { cache: 'no-store', credentials: 'include' });
+      const m = h.ok && (await h.text()).match(/config\.js\?v=(\w+)/);
+      if (m && m[1] !== C.version) { S.versionNueva = true; avisar(); }
+    } catch (e) {}
+  }
+  window.addEventListener('focus', revisar);
+  setInterval(revisar, 120000);
   window.addEventListener('beforeunload', e => { if (S.pendientes > 0) { e.preventDefault(); e.returnValue = ''; } });
 })();

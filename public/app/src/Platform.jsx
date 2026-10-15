@@ -922,12 +922,13 @@ function Platform() {
             </div>
           </div>
         </header>
-        {sync.activo && (sync.conflicto || sync.cambiosRemotos || sync.error || sync.ok === false) && (
-          <div className={'pf-sync-banner ' + (sync.conflicto || sync.ok === false ? 'warn' : '')}>
+        {sync.activo && (sync.conflicto || sync.cambiosRemotos || sync.error || sync.ok === false || sync.versionNueva) && (
+          <div className={'pf-sync-banner ' + (sync.conflicto || sync.ok === false || sync.versionNueva ? 'warn' : '')}>
             <span>{sync.ok === false ? 'No se pudieron cargar los datos compartidos. Lo que veas puede estar desactualizado y tus cambios no se guardarán en el servidor.'
-              : sync.conflicto ? 'Otra persona guardó cambios al mismo tiempo. Recarga para trabajar sobre la versión más reciente; tu último cambio puede no haberse guardado.'
+              : sync.conflicto ? 'No se pudo combinar tu último cambio con los de otras personas. Recarga para trabajar sobre la versión más reciente.'
               : sync.error ? sync.error
-              : 'Hay cambios nuevos de otras personas.'}</span>
+              : sync.versionNueva ? 'Hay una versión nueva de la plataforma. Recarga para seguir trabajando (tus cambios ya están guardados).'
+              : 'Hay cambios nuevos de otras personas. Tus cambios ya están guardados; recarga para verlos.'}</span>
             <button className="btn sm" onClick={() => location.reload()}>Recargar</button>
           </div>
         )}
