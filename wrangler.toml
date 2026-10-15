@@ -17,7 +17,7 @@ CORREO_REMITENTE = "Plataforma FMO <plataforma@visorth.org>"
 JUNTA_CORREOS = ""
 DOMINIO = "visorth.org"
 # De Zero Trust (paso 5): nombre del equipo y Application Audience (AUD) Tag.
-ACCESS_EQUIPO = "PEGAR_EQUIPO.cloudflareaccess.com"
-ACCESS_AUD = "PEGAR_AQUI_EL_AUD"
+ACCESS_EQUIPO = "fundaorth.cloudflareaccess.com"
+ACCESS_AUD = "49a41c4f25439db42b8cf18d8637a36ab3d02fccbcc9a49d942c77150a76ed9f"
 # Secretos (NO van aquí; se cargan en el panel como tipo Secret):
 #   ANTHROPIC_API_KEY, RESEND_API_KEY
