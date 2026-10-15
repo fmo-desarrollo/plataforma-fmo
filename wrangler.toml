@@ -7,7 +7,7 @@ compatibility_date = "2026-10-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "fmo-plataforma"
-database_id = "PEGAR_AQUI_EL_ID_QUE_DEVUELVE_wrangler_d1_create"
+database_id = "dbf86b21-6d88-40ca-969a-438df12e0f94"
 
 [vars]
 BOT_MODELO = "claude-sonnet-4-5"
