@@ -1,0 +1,30 @@
+// PUT /api/datos/:clave — guarda una clave si la versión base coincide
+// (evita pisar lo que otra persona guardó entre tanto). Cada versión queda en
+// el historial para poder restaurar.
+import { json, identidad, ESCRITURA, CLAVES_VALIDAS } from '../../_lib.js';
+
+export async function onRequestPut({ request, env, params }) {
+  const yo = await identidad(request, env);
+  if (!yo) return json({ error: 'sin acceso' }, 401);
+  const clave = decodeURIComponent(params.clave || '');
+  if (!CLAVES_VALIDAS.includes(clave)) return json({ error: 'clave desconocida' }, 400);
+  const permitidas = ESCRITURA[yo.rol];
+  if (!permitidas || (permitidas !== '*' && !permitidas.includes(clave))) return json({ error: 'sin permiso de edición' }, 403);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ error: 'cuerpo inválido' }, 400); }
+  const { valor, base } = body || {};
+  if (typeof valor !== 'string' || valor.length > 1800000) return json({ error: 'valor inválido' }, 400);
+  const fecha = new Date().toISOString();
+  const res = await env.DB.prepare(
+    `INSERT INTO datos (clave, valor, version, autor, fecha) VALUES (?1, ?2, 1, ?3, ?4)
+     ON CONFLICT(clave) DO UPDATE SET valor = ?2, version = datos.version + 1, autor = ?3, fecha = ?4
+     WHERE datos.version = ?5`
+  ).bind(clave, valor, yo.correo, fecha, Number(base) || 0).run();
+  const fila = await env.DB.prepare('SELECT version FROM datos WHERE clave = ?1').bind(clave).first();
+  if (!res.meta.changes) return json({ error: 'conflicto', version: fila && fila.version }, 409);
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO historial (clave, valor, version, autor, fecha) VALUES (?1, ?2, ?3, ?4, ?5)').bind(clave, valor, fila.version, yo.correo, fecha),
+    env.DB.prepare('DELETE FROM historial WHERE clave = ?1 AND version <= ?2').bind(clave, fila.version - 200),
+  ]);
+  return json({ version: fila.version });
+}

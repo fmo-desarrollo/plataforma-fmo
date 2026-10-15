@@ -1,0 +1,102 @@
+/* ============================================================
+   TEMA "MARCA v2": propuesta visual del Modelo Operativo
+   Basado en el Sistema de Marca FMO v1.0 y en la landing de la Fundación
+   (Poppins en pesos altos, eyebrow en mono con barra verde, banda azul
+   institucional #013A52, verde #ABD037 para acciones y papel cálido).
+   Solo se carga en "Plataforma FMO v2.html"; no toca la versión actual.
+   Colores de programa: sin cambios, los define brand.js / platform.css.
+   ============================================================ */
+:root{
+  --mv-paper:#F6F8F3;--mv-surface:#FFFFFF;--mv-surface-2:#EEF2E8;--mv-line:#DDE3D6;
+  --mv-ink:#0D1417;--mv-ink-2:#3B4145;--mv-muted:#6D6E71;
+  --mv-green:#ABD037;--mv-green-ink:#56700F;--mv-navy:#013A52;--mv-navy-2:#02496A;
+  --mv-band-ink:#EEF4E6;--mv-band-muted:#A9C2CC;
+  --mv-shadow:0 1px 2px rgba(1,58,82,.06),0 8px 28px -12px rgba(1,58,82,.18);
+  --mv-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+[data-theme="dark"]{
+  --mv-paper:#06161D;--mv-surface:#0B232D;--mv-surface-2:#0F2C38;--mv-line:#1C3B47;
+  --mv-ink:#EDF2E8;--mv-ink-2:#C5CEC8;--mv-muted:#93A2A6;--mv-green-ink:#ABD037;
+  --mv-navy:#0F2C38;--mv-navy-2:#14384A;--mv-band-muted:#93A9B1;
+  --mv-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);
+}
+
+/* ---------- lienzo ---------- */
+body,.pf-main{background:var(--mv-paper)}
+.mo-scope{--bg-elev:var(--mv-surface);--bg-soft:var(--mv-surface-2);--border:var(--mv-line);--fg:var(--mv-ink);--fg-muted:var(--mv-muted);--fg-subtle:var(--mv-muted);color:var(--mv-ink)}
+.mo-scope a{color:var(--mv-navy)}
+.mo-scope a:hover{color:var(--mv-green-ink)}
+[data-theme="dark"] .mo-scope a{color:var(--mv-green)}
+
+/* ---------- encabezado de página: eyebrow + título grande ---------- */
+.mo-scope .page-header{align-items:flex-end;margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--mv-line)}
+.mo-scope .page-title{font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+.mo-scope .page-title::before{content:"Modelo operativo · FMO 2026";display:block;margin-bottom:14px;padding-left:32px;font:500 11.5px/1 var(--mv-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mv-muted);background:linear-gradient(var(--mv-green),var(--mv-green)) left center/22px 3px no-repeat}
+.mo-scope .page-subtitle{font-size:15px;font-weight:300;color:var(--mv-ink-2);margin-top:10px;max-width:46em}
+
+/* ---------- banda de KPIs (como "Impacto en cifras") ---------- */
+.mo-scope .kpi-grid,.mo-scope .g-asis-kpi{background:var(--mv-navy);border-radius:6px;padding:6px 8px;gap:0!important;box-shadow:var(--mv-shadow);margin-bottom:24px!important}
+.mo-scope .kpi-grid .kpi,.mo-scope .g-asis-kpi .stat{background:transparent;border:0;border-radius:0;box-shadow:none;padding:18px 18px 16px;position:relative}
+.mo-scope .kpi-grid .kpi+.kpi,.mo-scope .g-asis-kpi .stat+.stat{border-left:1px solid rgba(255,255,255,.12)}
+.mo-scope .kpi-grid .kpi-label,.mo-scope .g-asis-kpi .stat-label{font:500 10.5px/1.35 var(--mv-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mv-band-muted)}
+.mo-scope .kpi-grid .kpi-value,.mo-scope .g-asis-kpi .stat-value{color:#fff;font-size:clamp(28px,2.6vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.mo-scope .kpi-grid .kpi-value small{color:var(--mv-band-muted)}
+.mo-scope .kpi-grid .kpi-sub,.mo-scope .g-asis-kpi .stat-sub{font-size:11.5px;color:var(--mv-band-muted)}
+.mo-scope .g-asis-kpi .stat-sub[style*="31, 138, 91"],.mo-scope .g-asis-kpi .stat-sub[style*="1F8A5B" i]{color:var(--mv-green)!important}
+.mo-scope .g-asis-kpi .stat-sub[style*="192, 57, 43"],.mo-scope .g-asis-kpi .stat-sub[style*="C0392B" i]{color:#FF8A7A!important}
+.mo-scope .kpi-grid .kpi-accent{top:auto;bottom:0;left:18px;right:auto;width:22px;height:3px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+/* separadores con gap de 1px sobre fondo translúcido: no quedan líneas sueltas al envolver */
+.mo-scope .kpi-grid,.mo-scope .g-asis-kpi{gap:1px!important;background:var(--mv-navy);padding:0;overflow:hidden}
+.mo-scope .kpi-grid .kpi,.mo-scope .g-asis-kpi .stat{background:var(--mv-navy);box-shadow:-1px 0 0 rgba(255,255,255,.12),0 -1px 0 rgba(255,255,255,.12)}
+.mo-scope .kpi-grid .kpi+.kpi,.mo-scope .g-asis-kpi .stat+.stat{border-left:0}
+.mo-scope .page-header .btn,.mo-scope .page-actions .btn{white-space:nowrap;flex-shrink:0}
+
+/* ---------- tarjetas ---------- */
+.mo-scope .card{background:var(--mv-surface);border:1px solid var(--mv-line);border-radius:6px;padding:22px 24px;box-shadow:var(--mv-shadow)}
+.mo-scope .card-title{font-size:17px;font-weight:700;letter-spacing:-.015em;text-transform:none;color:var(--mv-ink);margin:0 0 16px;line-height:1.25}
+.mo-scope .card .small.muted,.mo-scope .asis-foot{font-family:var(--mv-mono);font-size:11px;letter-spacing:.02em;color:var(--mv-muted)}
+.mo-scope .grid{gap:20px}
+
+/* ---------- tablas ---------- */
+.mo-scope .table th{font:500 10.5px/1.3 var(--mv-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mv-muted);background:var(--mv-surface-2);border-bottom:1px solid var(--mv-line);padding:11px 12px}
+.mo-scope .table td{border-bottom:1px solid var(--mv-line);padding:10px 12px}
+.mo-scope .table tbody tr:hover td{background:color-mix(in srgb,var(--mv-green) 7%,transparent)}
+.mo-scope .table td.num,.mo-scope .table th.num{font-variant-numeric:tabular-nums}
+.mo-scope .att-total-row td{background:var(--mv-surface-2);border-top:2px solid var(--mv-navy)}
+
+/* ---------- acciones ---------- */
+.mo-scope .btn{border-radius:999px;padding:9px 16px;font-weight:600;border:1.5px solid var(--mv-line);background:var(--mv-surface);color:var(--mv-ink)}
+.mo-scope .btn:hover{border-color:var(--mv-ink);background:var(--mv-surface)}
+.mo-scope .btn.primary{background:var(--mv-green);border-color:var(--mv-green);color:#0D1417}
+.mo-scope .btn.primary:hover{background:#9BC02B;border-color:#9BC02B;opacity:1}
+.mo-scope .btn.sm{padding:6px 12px}
+
+/* segmentados y chips: verde para lo activo, como el selector de periodo */
+.mo-scope .seg{border-radius:999px;padding:3px;background:var(--mv-surface-2);border:1px solid var(--mv-line);gap:2px}
+.mo-scope .seg-b,.mo-scope .seg button{border-radius:999px;background:transparent;color:var(--mv-ink-2);font-weight:500;padding:6px 14px}
+.mo-scope .seg-b.active,.mo-scope .seg button.active{background:var(--mv-green);color:#0D1417;font-weight:600}
+.mo-scope .chip{border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:500;border:1px solid var(--mv-line);background:var(--mv-surface);color:var(--mv-ink-2)}
+.mo-scope .chip:hover{border-color:var(--mv-ink);color:var(--mv-ink)}
+.mo-scope .chip.active{background:var(--mv-navy);border-color:var(--mv-navy);color:#fff}
+.mo-scope .chip.prog-active{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);font-weight:600}
+.mo-scope .filter-bar{gap:8px;margin-bottom:22px}
+
+/* leyendas-filtro de las gráficas */
+.mo-scope .lc-leg-item.btn-leg{border-radius:999px;border:1px solid var(--mv-line);background:var(--mv-surface);font-weight:500}
+.mo-scope .lc-leg-item.btn-leg.solo{border-color:var(--mv-navy);box-shadow:inset 0 -3px 0 var(--mv-green)}
+
+/* barra de filtros activos */
+.mo-scope .asis-filtros-lbl{font-family:var(--mv-mono);color:var(--mv-muted)}
+.mo-scope .asis-chip{border-radius:999px;background:var(--mv-navy);border-color:var(--mv-navy);color:#fff}
+.mo-scope .asis-chip span{color:var(--mv-band-muted)}
+.mo-scope .asis-chip.clear{background:transparent;color:var(--mv-ink-2);border-color:var(--mv-line)}
+
+/* formularios */
+.mo-scope .input,.mo-scope .select{border-radius:6px;border:1.5px solid var(--mv-line);background:var(--mv-surface)}
+.mo-scope .input:focus,.mo-scope .select:focus{outline:2px solid var(--mv-green);outline-offset:1px;border-color:var(--mv-green)}
+
+/* ---------- navegación lateral ---------- */
+.pf-nav-top.active{background:var(--mv-navy);color:#fff}
+.pf-nav-item.active{background:color-mix(in srgb,var(--mv-green) 16%,transparent);color:var(--mv-ink)}
+.pf-nav-item.active::before{background:var(--mv-green)!important}
+.pf-group-head{font-family:var(--mv-mono);letter-spacing:.1em;font-weight:500}

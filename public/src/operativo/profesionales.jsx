@@ -1,0 +1,303 @@
+// Profesionales module
+function Profesionales({ data, setData, role }) {
+  // La capa Dirección Ejecutiva (y cualquier otra que no sea admin) ve el módulo
+  // completo pero sin acciones de escritura.
+  const puedeEditar = role === 'admin';
+  const [expanded, setExpanded] = React.useState(null);
+  const [showAdd, setShowAdd] = React.useState(false);
+  const [editProf, setEditProf] = React.useState(null);
+  const [progFiltro, setProgFiltro] = React.useState(''); // '' = todos
+  const carga = React.useMemo(() => window.cargaProfesionales ? window.cargaProfesionales(data, new Date()) : {}, [data.projects, data.horarios, data.formalProjects]);
+
+  /* Editar nombre, rol, residencia y programas. Un cambio de nombre se
+     propaga a asignaciones (incluidas las compartidas "A y B"), horario,
+     notificaciones y cuenta de ingreso, y queda en renombresEquipo para que
+     los datos horneados no traigan de vuelta el nombre anterior. */
+  function saveProf(viejo, nuevo) {
+    setData(d => {
+      const nombre = nuevo.nombre.trim();
+      const renombra = nombre && nombre !== viejo;
+      const eraMon = window.esProfesionalMonitoreado(d.profesionales.find(p => p.nombre === viejo));
+      const profesionales = d.profesionales.map(p => p.nombre === viejo ? { ...p, ...nuevo, nombre, monitoreado: eraMon || undefined } : p);
+      if (!renombra) return { ...d, profesionales };
+      const esc = viejo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp('(^|\\s+y\\s+|\\s+-\\s+|,\\s*|\\/\\s*)' + esc + '(?=$|\\s+y\\s+|\\s+-\\s+|,|\\/)', 'gi');
+      const projects = (d.projects || []).map(p => { if (!p.persona) return p; const np = p.persona.replace(re, (m, pre) => pre + nombre); return np !== p.persona ? { ...p, persona: np } : p; });
+      const mover = o => { if (!o || !o[viejo]) return o; const x = { ...o, [nombre]: o[viejo] }; delete x[viejo]; return x; };
+      const renombresEquipo = { ...(d.renombresEquipo || {}) };
+      Object.keys(renombresEquipo).forEach(k => { if (renombresEquipo[k] === viejo) renombresEquipo[k] = nombre; });
+      delete renombresEquipo[nombre];
+      renombresEquipo[viejo] = nombre;
+      window.fmoAplicarRenombresEquipo(renombresEquipo);
+      return { ...d, profesionales, projects, horarios: mover(d.horarios), notifs: mover(d.notifs), renombresEquipo };
+    });
+    setEditProf(null);
+    setExpanded(null);
+  }
+  const [filter, setFilter] = React.useState('');
+  const [tab, setTab] = React.useState('dashboard'); // 'dashboard' | 'docentes'
+  const { HOUR_CATS, PROGRAM_META } = window;
+
+  const horarios = data.horarios || {};
+  function setHorario(profName, wk, slots) {
+    setData(d => {
+      const h = { ...(d.horarios || {}) };
+      h[profName] = { ...(h[profName] || {}), [wk]: slots };
+      return { ...d, horarios: h };
+    });
+  }
+  // Materialize a recurring assignment into multiple weeks at once (reads latest state)
+  function addRecurringSlots(profName, instances) {
+    setData(d => {
+      const h = { ...(d.horarios || {}) };
+      const profH = { ...(h[profName] || {}) };
+      instances.forEach(({ wk, slot }) => {
+        const arr = (profH[wk] || []).filter(s => s.id !== slot.id);
+        profH[wk] = [...arr, slot];
+      });
+      h[profName] = profH;
+      return { ...d, horarios: h };
+    });
+  }
+  // Create an in-app notification (+ email draft hook) when a new assignment is added
+  function notifyAssign(profName, wk, slot) {
+    setData(d => {
+      const notifs = { ...(d.notifs || {}) };
+      const list = (notifs[profName] || []).slice();
+      list.unshift({
+        id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6),
+        type: 'asignacion',
+        ts: Date.now(),
+        read: false,
+        wk,
+        slot: { day: slot.day, start: slot.start, end: slot.end, programa: slot.programa, label: slot.label, municipio: slot.municipio },
+      });
+      notifs[profName] = list;
+      return { ...d, notifs };
+    });
+  }
+
+  function deleteSeries(profName, seriesId) {
+    setData(d => {
+      const h = { ...(d.horarios || {}) }; const ph = { ...(h[profName] || {}) };
+      Object.keys(ph).forEach(wk => { ph[wk] = (ph[wk] || []).filter(s => s.seriesId !== seriesId); });
+      h[profName] = ph; return { ...d, horarios: h };
+    });
+  }
+
+  // Retiro definitivo (renuncia / desvinculación): saca a la persona del
+  // listado y limpia su horario y notificaciones para que no queden restos
+  // huérfanos. No toca las filas de `projects` (el campo `persona` puede
+  // quedar apuntando a alguien ya no vinculado; se reasigna manualmente
+  // desde Proyectos si hace falta).
+  function deleteProf(nombre) {
+    if (!(window.fmoPuedeEliminar && window.fmoPuedeEliminar())) return;
+    if (!confirm(`¿Eliminar a ${nombre} de profesionales?\n\nSe perderá su horario asignado. Esta acción no se puede deshacer.`)) return;
+    setData(d => {
+      const horarios = { ...(d.horarios || {}) }; delete horarios[nombre];
+      const el = d.eliminados || {};
+      d = { ...d, eliminados: { ...el, profesionales: [...new Set([...(el.profesionales || []), nombre])] } };
+      const notifs = { ...(d.notifs || {}) }; delete notifs[nombre];
+      return { ...d, profesionales: d.profesionales.filter(p => p.nombre !== nombre), horarios, notifs };
+    });
+    setExpanded(e => e === nombre ? null : e);
+  }
+  const monitoreado = p => window.esProfesionalMonitoreado ? window.esProfesionalMonitoreado(p) : !window.isCoordinatorRole(p.rol);
+  const coordinadores = data.profesionales.filter(p => !monitoreado(p));
+  const docentes = data.profesionales.filter(monitoreado);
+  /* Programas de una persona: los de su ficha + los de sus asignaciones
+     vigentes. El filtro por programa aplica a las dos pestañas. */
+  const nkP = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const progsDe = p => {
+    const vig = (data.projects || []).filter(a => a.persona && String(a.persona).split(/\s+y\s+|\s+-\s+|,|\//i).some(x => nkP(x) === nkP(p.nombre))
+      && (!window.asignacionVigente || window.asignacionVigente(a, new Date(), data.formalProjects)));
+    return [...new Set([...(p.programas || []), ...vig.map(a => a.programa)].filter(Boolean))];
+  };
+  const programasEquipo = [...new Set(docentes.flatMap(progsDe))].sort((a, b) => Object.keys(PROGRAM_META).indexOf(a) - Object.keys(PROGRAM_META).indexOf(b));
+  const enPrograma = p => !progFiltro || progsDe(p).includes(progFiltro);
+  const docentesF = docentes.filter(enPrograma);
+  const baseList = docentesF;
+  const list = baseList.filter(p =>
+    (!filter || (p.nombre + ' ' + p.rol + ' ' + p.residencia).toLowerCase().includes(filter.toLowerCase()))
+  );
+
+  return (
+    <>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Profesionales</h1>
+          <p className="page-subtitle">{docentes.length} profesionales monitoreados · {docentes.filter(p => window.isCoordinatorRole(p.rol)).length} de coordinación</p>
+        </div>
+        <div className="page-actions">
+          {puedeEditar && <button className="btn primary" onClick={() => setShowAdd(true)}><MOIcon.plus/> Nuevo profesional</button>}
+        </div>
+      </div>
+
+      <div className="mo-tabs">
+        <button className={`mo-tab ${tab === 'dashboard' ? 'active' : ''}`} onClick={() => { setTab('dashboard'); setExpanded(null); }}>Dashboard de profesionales</button>
+        <button className={`mo-tab ${tab === 'docentes' ? 'active' : ''}`} onClick={() => { setTab('docentes'); setExpanded(null); }}>Profesionales monitoreados · {progFiltro ? docentesF.length + ' de ' : ''}{docentes.length}</button>
+      </div>
+      <div className="filter-bar pd-progs">
+        <span className="small muted">Programa</span>
+        <button className={`chip ${!progFiltro ? 'active' : ''}`} onClick={() => setProgFiltro('')}>Todos · {docentes.length}</button>
+        {programasEquipo.map(pr => {
+          const n = docentes.filter(p => progsDe(p).includes(pr)).length;
+          const on = progFiltro === pr;
+          return <button key={pr} className={`chip ${on ? 'prog-active' : ''}`} style={on ? {background: (PROGRAM_META[pr] || {}).color, color: '#fff'} : {}} onClick={() => setProgFiltro(on ? '' : pr)}>
+            <ProgramIcon programa={pr} size={16} />{pr} · {n}</button>;
+        })}
+      </div>
+      {tab === 'dashboard' ? <ProfesionalesDashboard data={data} equipo={docentesF} programa={progFiltro} /> : <>
+
+      <div className="filter-bar">
+        <input className="input" style={{maxWidth:280}} placeholder="Buscar por nombre, rol, residencia…" value={filter} onChange={e=>setFilter(e.target.value)} />
+        {tab === 'docentes' && <span className="small muted" style={{alignSelf:'center'}}>Ocupación semana a semana · clic en una franja para asignar</span>}
+      </div>
+
+      <div className="card" style={{padding:0, overflowX:'auto'}}>
+        <table className="table">
+          <thead><tr>
+            <th style={{width:28}}></th><th>Nombre</th><th>Rol</th><th>Programas</th><th>Residencia</th>
+            {tab === 'coordinadores'
+              ? <><th className="num">Iniciativas</th><th className="num">Proyectos</th></>
+              : <><th className="num">Municipios</th><th className="num">Horas/sem</th></>}
+            <th style={{width:64}}></th>
+          </tr></thead>
+          <tbody>
+            {list.map(p => {
+              const c = carga[p.nombre];
+              const totalH = c ? c.horas : 0;
+              const inis = window.initiativesForPerson(p.nombre);
+              return <React.Fragment key={p.nombre}>
+                <tr className="prof-row" onClick={()=>setExpanded(expanded===p.nombre?null:p.nombre)}>
+                  <td><MOAvatar name={p.nombre} size={26}/></td>
+                  <td className="name">{p.nombre}</td>
+                  <td className="small">{p.rol}</td>
+                  <td><div style={{display:'flex', gap:3, flexWrap:'wrap'}}>{p.programas.slice(0,3).map(pr => <ProgramDot key={pr} programa={pr} size={8}/>)}{p.programas.length>3 && <span className="small muted">+{p.programas.length-3}</span>}{p.programas.length===0 && <span className="small muted">—</span>}</div></td>
+                  <td className="small muted">{p.residencia||'—'}</td>
+                  {tab === 'coordinadores'
+                    ? <><td className="num">{inis.length}</td><td className="num">{(p.proyectos||[]).length}</td></>
+                    : <><td className="num">{p.municipios.length}</td><td className="num" title={c ? `${c.programadas} h con horario · ${c.estimadas} h estimadas por formato` : 'Sin asignaciones vigentes esta semana'} style={{color: totalH > (window.JORNADA_SEMANAL || 42) && c && !c.estimada ? 'var(--warn-deep)' : undefined}}>{c && c.estimada ? '~' : ''}{String(totalH).replace('.', ',')}h</td></>}
+                  <td onClick={e => e.stopPropagation()} style={{whiteSpace:'nowrap'}}>
+                    {puedeEditar && <button className="icon-btn" title={`Editar a ${p.nombre}`} onClick={() => setEditProf(p)}><MOIcon.pencil/></button>}
+                    {window.fmoPuedeEliminar && window.fmoPuedeEliminar() && <button className="icon-btn" title={`Eliminar a ${p.nombre}`} onClick={() => deleteProf(p.nombre)}><MOIcon.trash/></button>}
+                  </td>
+                </tr>
+                {expanded===p.nombre && <tr><td colSpan={8} style={{padding:0}}>
+                  <div className="inline-detail">
+                    {!monitoreado(p)
+                      ? <CoordinatorDetail prof={p} inis={inis} projects={data.projects} />
+                      : <WeeklySchedule prof={p} projects={data.projects} horarios={horarios} onChange={setHorario} onAssign={notifyAssign} onAddRecurring={addRecurringSlots} onDeleteSeries={deleteSeries} readOnly={!puedeEditar} />}
+                  </div>
+                </td></tr>}
+              </React.Fragment>;
+            })}
+            {list.length > 0 && tab === 'docentes' && (() => {
+              const J = window.JORNADA_SEMANAL || 42;
+              const tot = list.reduce((s, p) => s + ((carga[p.nombre] || {}).horas || 0), 0);
+              const disp = list.reduce((s, p) => s + Math.max(0, J - ((carga[p.nombre] || {}).horas || 0)), 0);
+              const f1 = v => (Math.round(v * 10) / 10).toLocaleString('es-CO');
+              return <tr className="pd-total"><td></td><td colSpan={5}><b>{list.length} {list.length === 1 ? 'profesional' : 'profesionales'}{progFiltro ? ' · ' + progFiltro : ''}</b> <span className="muted">· disponibles {f1(disp)} h ({f1(disp / list.length)} h por persona)</span></td><td className="num"><b>{f1(tot)}h</b></td><td></td></tr>;
+            })()}
+            {list.length === 0 && <tr><td colSpan={8}><div className="empty" style={{padding:'30px'}}>Sin resultados.</div></td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      {editProf && <AddProfModal inicial={editProf} existentes={data.profesionales.map(p => p.nombre)} onClose={() => setEditProf(null)} onAdd={np => saveProf(editProf.nombre, np)} />}
+      {tab === 'docentes' && <div className="small muted" style={{marginTop:8}}>Horas/sem = carga efectiva de formación de esta semana (calendario u horario de las asignaciones vigentes). «~» = mayoría estimada por formato porque el horario no se puede leer.</div>}
+      {showAdd && <AddProfModal onClose={()=>setShowAdd(false)} onAdd={np => {
+        setData(d => ({...d, profesionales: [np, ...d.profesionales]}));
+        setShowAdd(false);
+      }}/>}
+      </>}
+    </>
+  );
+}
+
+// Coordinator detail: strategic initiatives, objectives, operational projects (no hours bar)
+function CoordinatorDetail({ prof, inis, projects }) {
+  const objs = {};
+  inis.forEach(({ ini }) => {
+    const o = window.objectiveById ? window.objectiveById(ini.objective) : null;
+    if (o) objs[o.id] = o;
+  });
+  const objList = Object.values(objs);
+  const mine = projects.filter(p => p.persona && p.persona.includes(prof.nombre.split(' ')[0]));
+
+  return (
+    <div className="grid g-2" style={{gap:18}}>
+      <div>
+        <div className="card-title" style={{marginBottom:8}}>Iniciativas estratégicas ({inis.length})</div>
+        {inis.length === 0 ? <div className="muted small">Sin iniciativas asignadas.</div> :
+          <div style={{display:'flex', flexDirection:'column', gap:6}}>
+            {inis.map(({ ini, role }) => (
+              <div key={ini.id} className="coord-ini-row">
+                <span className="coord-ini-code">{ini.code}</span>
+                <span className="coord-ini-name">{ini.name}</span>
+                <span className={`badge ${role === 'Líder' ? 'ok' : ''}`}>{role}</span>
+              </div>
+            ))}
+          </div>}
+
+        <div className="card-title" style={{margin:'16px 0 8px'}}>Objetivos estratégicos ({objList.length})</div>
+        <div style={{display:'flex', flexWrap:'wrap', gap:6}}>
+          {objList.length === 0 ? <span className="muted small">—</span> :
+            objList.map(o => <span key={o.id} className="badge" style={{background:'color-mix(in srgb, #7b2cbf 12%, transparent)', color:'#7b2cbf'}}>{o.short}</span>)}
+        </div>
+      </div>
+
+      <div>
+        <div className="card-title" style={{marginBottom:8}}>Proyectos operativos ({mine.length})</div>
+        {mine.length === 0 ? <div className="muted small">Sin proyectos operativos directos.</div> :
+          <div style={{display:'flex', flexDirection:'column', gap:4}}>
+            {mine.slice(0,12).map(pr => (
+              <div key={pr.id} style={{display:'flex', alignItems:'center', gap:8, padding:'5px 0', borderBottom:'1px dashed var(--border)', fontSize:11.5}}>
+                <ProgramDot programa={pr.programa} size={7}/>
+                <span style={{flex:1}}>{pr.institucion} · <span className="muted">{pr.municipio}</span></span>
+                <span className="badge">{pr.formato}</span>
+              </div>
+            ))}
+          </div>}
+        <div className="card-title" style={{margin:'16px 0 8px'}}>Programas</div>
+        <div style={{display:'flex', flexWrap:'wrap', gap:5}}>
+          {prof.programas.length ? prof.programas.map(pr => <ProgramTag key={pr} programa={pr}/>) : <span className="muted small">Transversal</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AddProfModal({ onClose, onAdd, inicial, existentes }) {
+  const editando = !!inicial;
+  const [f, setF] = React.useState(() => inicial
+    ? { nombre: inicial.nombre, rol: inicial.rol || '', residencia: inicial.residencia || '', programas: [...(inicial.programas || [])] }
+    : { nombre:'', rol:'Docente', residencia:'Medellín', programas: [], proyectos: [], municipios: [] });
+  const dup = editando && f.nombre.trim() !== inicial.nombre && (existentes || []).includes(f.nombre.trim());
+  const set = (k,v) => setF(p => ({...p, [k]: v}));
+  const toggleProg = pr => setF(p => ({...p, programas: p.programas.includes(pr) ? p.programas.filter(x=>x!==pr) : [...p.programas, pr]}));
+  return <Modal open={true} onClose={onClose} title={editando ? 'Editar profesional' : 'Nuevo profesional'}>
+    <div className="field" style={{marginBottom:10}}><label>Nombre completo</label><input className="input" value={f.nombre} onChange={e=>set('nombre', e.target.value)}/></div>
+    <div className="field" style={{marginBottom:10}}><label>Rol</label><input className="input" value={f.rol} onChange={e=>set('rol', e.target.value)} placeholder="Docente Robótica"/></div>
+    <div className="field" style={{marginBottom:10}}><label>Residencia</label>
+      <select className="select" value={f.residencia} onChange={e=>set('residencia', e.target.value)}>
+        {f.residencia && !window.MUNI_COORDS[f.residencia] && <option>{f.residencia}</option>}
+        {!f.residencia && <option value="">—</option>}
+        {Object.keys(window.MUNI_COORDS).map(m => <option key={m}>{m}</option>)}
+      </select></div>
+    <div className="field" style={{marginBottom:14}}><label>Programas</label>
+      <div style={{display:'flex', flexWrap:'wrap', gap:6}}>
+        {Object.keys(window.PROGRAM_META).map(p => <button key={p} className={`chip ${f.programas.includes(p)?'prog-active':''}`}
+          style={f.programas.includes(p)?{background:window.PROGRAM_META[p].color}:{}}
+          onClick={()=>toggleProg(p)}><ProgramDot programa={p} size={7}/>&nbsp;{p}</button>)}
+      </div></div>
+    <div style={{display:'flex', gap:8, justifyContent:'flex-end'}}>
+      <button className="btn" onClick={onClose}>Cancelar</button>
+      {dup && <span className="small" style={{color:'var(--risk)', alignSelf:'center', marginRight:'auto'}}>Ya existe un profesional con ese nombre.</span>}
+      {editando && f.nombre.trim() !== inicial.nombre && !dup && <span className="small muted" style={{alignSelf:'center', marginRight:'auto', maxWidth:300}}>El nuevo nombre se aplica a sus asignaciones, horario y cuenta de ingreso.</span>}
+      <button className="btn primary" disabled={!f.nombre.trim() || dup} onClick={()=>onAdd(f)}><MOIcon.check/> {editando ? 'Guardar' : 'Crear'}</button>
+    </div>
+  </Modal>;
+}
+
+Object.assign(window, { Profesionales });

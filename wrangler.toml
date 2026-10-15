@@ -1,0 +1,23 @@
+name = "fmo-plataforma"
+pages_build_output_dir = "public"
+compatibility_date = "2026-10-01"
+
+# Con este archivo en el repositorio, Cloudflare toma de aquí el enlace a D1 y
+# las variables: en el panel aparecen como "gestionadas por wrangler.toml".
+[[d1_databases]]
+binding = "DB"
+database_name = "fmo-plataforma"
+database_id = "PEGAR_AQUI_EL_ID_QUE_DEVUELVE_wrangler_d1_create"
+
+[vars]
+BOT_MODELO = "claude-sonnet-4-5"
+BOT_POR_MINUTO = "20"
+BOT_POR_DIA = "400"
+CORREO_REMITENTE = "Plataforma FMO <plataforma@visorth.org>"
+JUNTA_CORREOS = ""
+DOMINIO = "visorth.org"
+# De Zero Trust (paso 5): nombre del equipo y Application Audience (AUD) Tag.
+ACCESS_EQUIPO = "PEGAR_EQUIPO.cloudflareaccess.com"
+ACCESS_AUD = "PEGAR_AQUI_EL_AUD"
+# Secretos (NO van aquí; se cargan en el panel como tipo Secret):
+#   ANTHROPIC_API_KEY, RESEND_API_KEY

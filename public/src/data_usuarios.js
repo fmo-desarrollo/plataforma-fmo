@@ -1,0 +1,198 @@
+/* Usuarios y accesos de la plataforma — corte 23-09-2026.
+   Correos tomados de "Lista de empleados activos fmo 2026.xlsx" (20 personas);
+   todos quedan confirmados: el correo ES la credencial del primer ingreso.
+   CUATRO CAPAS:
+     direccion → solo lectura de TODA la aplicación: Dirección Ejecutiva y
+                 Profesional Administrativo y de RR. HH.
+     admin     → Desarrollo Institucional, Coordinación de Operaciones y las
+                 coordinaciones de área: ven y editan todo.
+     prof      → Profesionales y formadores: sus asignaciones y su reporte.
+     junta     → Junta Directiva: perfil único compartido, entra con usuario
+                 (no correo) y ve Objetivos, Metas, OKRs y Aliados en
+                 Estrategia, y Programas, Proyectos y Asistencia en el Modelo
+                 Operativo.
+   PRIMER ACCESO SIN CLAVE: la primera vez se entra solo con el correo y la
+   persona define ahí su clave (fmo_claves_v1), obligatoria en adelante.
+   `claveTemporal: true` = todavía no ha definido clave.
+   El campo `nombre` debe coincidir con el de Profesionales: es lo que une la
+   cuenta con sus asignaciones y su reporte.
+   Sin acceso: Sara Arias, Gabriel Vélez (no están en la lista de empleados activos),
+   y voluntarios e internacionales (Annika Heinrich, Lasania Heath, Angus
+   McDonald, Jana Gul), por decisión de dirección. */
+window.FMO_USUARIOS = [
+ {
+  "nombre": "Henry García Gaviria",
+  "correo": "hgaviria@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "direccion",
+  "cargo": "Director Ejecutivo",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Daniel Bustamante Fernández",
+  "correo": "desarrolloinstitucional@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "admin",
+  "cargo": "Director de Desarrollo Institucional",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Sergio Hernández",
+  "correo": "shernandez@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "admin",
+  "cargo": "Coordinador de Proyectos y Operaciones",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Sofia Barrios",
+  "correo": "obarrios@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "admin",
+  "cargo": "Coordinadora de TeachLabs y Metodológica",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Santiago Galeano",
+  "correo": "sgaleano@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "admin",
+  "cargo": "Coordinador de Robótica y Nuevas Tecnologías",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Nicolás Tamayo",
+  "correo": "wtamayo@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "admin",
+  "cargo": "Coordinador de Inglés",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Yuri Torres",
+  "correo": "ytorres@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "admin",
+  "cargo": "Coordinadora Administrativa y Financiera",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Luisa Vélez",
+  "correo": "comunicaciones@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "admin",
+  "cargo": "Coordinadora de Comunicaciones",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Sofía Muñoz",
+  "correo": "habilidades@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "admin",
+  "cargo": "Coordinadora de Habilidades para la Vida y Habilidades Socioemocionales",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Nathalia Otálvaro",
+  "correo": "voluntariosybecas@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "admin",
+  "cargo": "Coordinadora de Voluntarios y Becas",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Jaider Trujillo",
+  "correo": "jaider.trujillo@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "direccion",
+  "cargo": "Profesional Administrativo y de Recursos Humanos",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Jorge Gutiérrez",
+  "correo": "jgutierrez@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Profesional de Robótica y Nuevas Tecnologías",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Liliana Velásquez",
+  "correo": "lvelasquez@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Profesional de Robótica y Nuevas Tecnologías",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Alexander García",
+  "correo": "agarcia@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Profesional de Inglés",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Dolly Montoya",
+  "correo": "dmontoya@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Profesional de Habilidades Socioemocionales",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Sebastián Mejía Grisales",
+  "correo": "sebastian.mejia@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Profesional de Robótica y Nuevas Tecnologías",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Manuela Zuluaga",
+  "correo": "m.zuluaga@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Profesional de TeachLabs",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Valeria Escobar",
+  "correo": "vescobar@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Profesional de Robótica y Nuevas Tecnologías",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Andrés Alzate",
+  "correo": "aalzate@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Profesional de Robótica y Nuevas Tecnologías",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Mateo Rodríguez",
+  "correo": "mateo.rodriguez@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Profesional de Robótica y Nuevas Tecnologías",
+  "claveTemporal": true
+ }
+];
+
+/* ELIMINAR (proyectos, profesionales, asignaciones, aliados, objetivos,
+   indicadores, actividades, eventos, horarios…) es exclusivo de esta cuenta.
+   El resto de admin edita pero no borra. */
+window.FMO_ELIMINADOR = "desarrolloinstitucional@fundaorth.org";
+window.fmoPuedeEliminar = function () {
+  const id = window.__FMO_IDENTITY;
+  if (!id) return false;
+  const u = (window.FMO_USUARIOS || []).find(x => x.nombre === id);
+  return !!u && (u.correo || '').toLowerCase() === window.FMO_ELIMINADOR;
+};
+
+/* Junta Directiva: perfil único y compartido. Clave fija asignada de antemano;
+   no se pide cambiarla. Para cambiarla, editar aquí. */
+window.FMO_JUNTA = { usuario: "junta", clave: "fmo2026", label: "Junta Directiva" };
