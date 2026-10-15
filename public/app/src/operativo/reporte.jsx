@@ -34,9 +34,10 @@ function ReporteAsignaciones({ data, setData, role, identity }) {
 
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const daysShort = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-  const HOURS = []; for (let h = 7; h <= 19; h++) HOURS.push(h);
+  // Filas de 6:00 a 19:00, con línea a la media hora.
+  const HOURS = []; for (let h = 6; h <= 18; h++) HOURS.push(h);
   const wk = window.weekKey(base);
-  const fmtHour = h => { const ap = h >= 12 ? 'pm' : 'am'; const hh = h > 12 ? h - 12 : h; return `${hh}${ap}`; };
+  const fmtHour = h => { const h0 = Math.floor(h), mi = Math.round((h - h0) * 60); const ap = h0 >= 12 ? 'pm' : 'am'; const hh = h0 > 12 ? h0 - 12 : h0; return mi ? `${hh}:${String(mi).padStart(2, '0')}${ap}` : `${hh}${ap}`; };
 
   const reportes = data.reportes || {};
   const slots = (reportes[prof] && reportes[prof][wk]) || [];
@@ -88,16 +89,19 @@ function ReporteAsignaciones({ data, setData, role, identity }) {
               <React.Fragment key={h}>
                 <div className="wsch-hour">{fmtHour(h)}</div>
                 {days.map((d, di) => {
-                  const slot = slots.find(s => s.day === di && s.start <= h && s.end > h);
-                  const isStart = slot && slot.start === h;
+                  // Bloques que empiezan a la media hora (p. ej. 6:30) se dibujan desde su fila.
+                  const slot = slots.find(s => s.day === di && s.start < h + 1 && s.end > h);
+                  const isStart = slot && Math.floor(slot.start) === h;
                   if (slot && !isStart) return <div key={d} className="wsch-cell occupied" />;
                   if (slot && isStart) {
                     const span = slot.end - slot.start;
+                    const topFrac = slot.start - h;
+                    const crossings = Math.max(0, Math.floor(slot.end - 1e-6) - Math.floor(slot.start));
                     const cat = HOUR_CATS.find(c => c.id === slot.cat);
                     const col = cat ? cat.color : '#7b2cbf';
                     return (
                       <div key={d} className="wsch-cell" style={{position:'relative'}}>
-                        <div className="wsch-block" style={{height:`calc(${span} * 100% + ${span-1}px)`, background:`color-mix(in srgb, ${col} 18%, transparent)`, borderLeft:`3px solid ${col}`}}
+                        <div className="wsch-block" style={{top:`calc(${topFrac} * 100% + 1px)`, bottom:'auto', height:`calc(${span} * 100% + ${crossings}px - 2px)`, background:`color-mix(in srgb, ${col} 18%, transparent)`, borderLeft:`3px solid ${col}`}}
                           onClick={(e)=>{e.stopPropagation(); if (role !== 'direccion') setEditing(slot);}}>
                           <div className="wsch-block-prog" style={{color:col}}>{cat ? cat.label : 'Actividad'}</div>
                           {slot.label && <div className="wsch-block-lbl">{slot.label}</div>}
@@ -108,7 +112,7 @@ function ReporteAsignaciones({ data, setData, role, identity }) {
                     );
                   }
                   return <div key={d} className="wsch-cell wsch-free disp" title={role === 'direccion' ? 'Disponible' : 'Disponible — clic para reportar'}
-                    onClick={() => { if (role === 'direccion') return; setEditing({ id:'new-'+Date.now(), day:di, start:h, end:Math.min(h+1,19), cat:'formacion', label:'', municipio:'', asistentes:0 }); }} />;
+                    onClick={(e) => { if (role === 'direccion') return; const m = e.nativeEvent.offsetY > e.currentTarget.clientHeight / 2 ? 0.5 : 0; setEditing({ id:'new-'+Date.now(), day:di, start:h+m, end:Math.min(h+m+1,19), cat:'formacion', label:'', municipio:'', asistentes:0 }); }} />;
                 })}
               </React.Fragment>
             ))}
@@ -156,8 +160,9 @@ function ReportSlotModal({ slot, days, cats, munis, onSave, onDelete, onClose })
   const [f, setF] = React.useState({ ...slot });
   const [soporte, setSoporte] = React.useState(slot.soporte || false);
   const set = (k, v) => setF(p => ({ ...p, [k]: v }));
-  const HOURS = []; for (let h = 7; h <= 19; h++) HOURS.push(h);
-  const fmtHour = h => { const ap = h >= 12 ? 'pm' : 'am'; const hh = h > 12 ? h - 12 : h; return `${hh}:00 ${ap}`; };
+  // Opciones cada 30 minutos, de 6:00 a 19:00.
+  const HOURS = []; for (let h = 6; h <= 19; h += 0.5) HOURS.push(h);
+  const fmtHour = h => { const h0 = Math.floor(h), mi = Math.round((h - h0) * 60); const ap = h0 >= 12 ? 'pm' : 'am'; const hh = h0 > 12 ? h0 - 12 : h0; return `${hh}:${String(mi).padStart(2, '0')} ${ap}`; };
   const isForm = f.cat === 'formacion';
   return (
     <Modal open={true} onClose={onClose} title={String(slot.id).startsWith('new-') ? 'Reportar franja' : 'Editar reporte'}>

@@ -208,11 +208,12 @@ function Profesionales({ data, setData, role }) {
 
       {editProf && <AddProfModal inicial={editProf} existentes={data.profesionales.map(p => p.nombre)} onClose={() => setEditProf(null)} onAdd={np => saveProf(editProf.nombre, np)} />}
       {tab === 'docentes' && <div className="small muted" style={{marginTop:8}}>Horas/sem = carga efectiva de formación de esta semana (calendario u horario de las asignaciones vigentes). «~» = mayoría estimada por formato porque el horario no se puede leer.</div>}
-      {showAdd && <AddProfModal onClose={()=>setShowAdd(false)} onAdd={np => {
+      </>}
+      {/* Fuera de las pestañas: «Nuevo profesional» funciona también desde el dashboard. */}
+      {showAdd && <AddProfModal existentes={data.profesionales.map(p => p.nombre)} onClose={()=>setShowAdd(false)} onAdd={np => {
         setData(d => ({...d, profesionales: [np, ...d.profesionales]}));
         setShowAdd(false);
       }}/>}
-      </>}
     </>
   );
 }

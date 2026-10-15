@@ -1002,3 +1002,7 @@
 .mo-scope .mis-spark { display: flex; align-items: flex-end; gap: 2px; height: 28px; }
 .mo-scope .mis-spark span { width: 8px; border-radius: 2px 2px 0 0; opacity: .85; }
 @media (max-width: 900px) { .mo-scope .mis-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Horarios: línea a la media hora en cada fila (6:00–19:00). */
+.mo-scope .wsch-cell::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--line-2, rgba(0, 0, 0, .09)); pointer-events: none; }
+.mo-scope .wsch-cell.occupied::before { display: none; }

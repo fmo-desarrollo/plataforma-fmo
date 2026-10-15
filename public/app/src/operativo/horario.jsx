@@ -8,7 +8,8 @@ function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRec
 
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const daysShort = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-  const HOURS = []; for (let h = 7; h <= 19; h++) HOURS.push(h);
+  // Filas de 6:00 a 19:00 (cada fila es una hora con línea a la media hora).
+  const HOURS = []; for (let h = 6; h <= 18; h++) HOURS.push(h);
   const wk = window.weekKey(base);
 
   // current week's slots: stored, else seeded from projects (first/current week)
@@ -130,7 +131,7 @@ function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRec
                   </div>
                 );
               }
-              return <div key={d} className="wsch-cell wsch-free" onClick={() => { if (readOnly) return; setEditing({ _new: true, id: 'slot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), day: di, start: h, end: Math.min(h + 2, 19), programa: (slotDefaults && slotDefaults.programa) || prof.programas[0] || '', label: (slotDefaults && slotDefaults.label) || '', municipio: (slotDefaults && slotDefaults.municipio) || prof.residencia || '', repeat: 'weekly', until: '2026-11-30' }); }} />;
+              return <div key={d} className="wsch-cell wsch-free" onClick={(e) => { if (readOnly) return; const m = e.nativeEvent.offsetY > e.currentTarget.clientHeight / 2 ? 0.5 : 0; setEditing({ _new: true, id: 'slot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), day: di, start: h + m, end: Math.min(h + m + 2, 19), programa: (slotDefaults && slotDefaults.programa) || prof.programas[0] || '', label: (slotDefaults && slotDefaults.label) || '', municipio: (slotDefaults && slotDefaults.municipio) || prof.residencia || '', repeat: 'weekly', until: '2026-11-30' }); }} />;
             })}
           </React.Fragment>
         ))}
@@ -166,7 +167,7 @@ function SlotModal({ slot, baseWeek, days, programas, actividades, munis, asigna
     const next = has ? cur.filter(d => d !== i) : [...cur, i];
     return { ...p, days: next.length ? next : [i], day: (next.length ? next : [i])[0] };
   });
-  const HOURS = []; for (let h = 7; h <= 19; h++) HOURS.push(h);
+  const HOURS = []; for (let h = 6; h <= 19; h++) HOURS.push(h);
   const fmtHour = h => { const ap = h >= 12 ? 'pm' : 'am'; const hh = h > 12 ? h - 12 : h; return `${hh}:00 ${ap}`; };
   const toHM = dec => { const h = Math.floor(dec); const m = Math.round((dec - h) * 60); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
   const fromHM = str => { const p = (str || '').split(':'); const h = +p[0]; const m = +(p[1] || 0); return (isNaN(h) ? 7 : h) + (isNaN(m) ? 0 : m) / 60; };

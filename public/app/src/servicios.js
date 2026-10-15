@@ -60,7 +60,9 @@
   if (!C.datosEndpoint) return;
   const S = window.__FMO_SYNC;
   const setOrig = Storage.prototype.setItem;
-  const ver = {}, ultimo = {}, timers = {};
+  // ultimo[k]: lo que este navegador tenía al sincronizar (base de sus cambios).
+  // srv[k]: lo último que se sabe del servidor (puede traer cambios de otros).
+  const ver = {}, ultimo = {}, srv = {}, timers = {}, enCurso = {};
   const avisar = () => window.dispatchEvent(new CustomEvent('fmo-sync'));
   // Carga inicial SÍNCRONA: los módulos leen localStorage al arrancar.
   try {
@@ -71,7 +73,7 @@
     if (x.status === 200) {
       const j = JSON.parse(x.responseText || '{}');
       SYNC_KEYS.forEach(k => {
-        if (j[k]) { setOrig.call(localStorage, k, j[k].valor); ver[k] = j[k].version; ultimo[k] = j[k].valor; }
+        if (j[k]) { setOrig.call(localStorage, k, j[k].valor); ver[k] = j[k].version; ultimo[k] = srv[k] = j[k].valor; }
         else { ver[k] = 0; localStorage.removeItem(k); }
       });
       S.ok = true;
@@ -79,25 +81,51 @@
   } catch (e) { S.ok = false; }
   S.ultimaLectura = Date.now();
 
+  /* Guarda una clave. Si otra persona guardó entre tanto (409), trae la versión
+     del servidor y combina (src/fusion.js): se aplican sobre ella solo los cambios
+     de este navegador. Antes, un 409 dejaba todo sin guardar hasta recargar. */
+  async function leerDelServidor(k) {
+    const r = await fetch(C.datosEndpoint, { credentials: 'include' });
+    if (!r.ok) throw new Error('lectura ' + r.status);
+    const j = await r.json();
+    if (j[k]) { srv[k] = j[k].valor; ver[k] = j[k].version; } else { srv[k] = undefined; ver[k] = 0; }
+  }
+  function combinar(k, valor) {
+    if (srv[k] === undefined || srv[k] === ultimo[k] || !window.fmoFusionar) return valor;
+    try { return JSON.stringify(window.fmoFusionar(JSON.parse(ultimo[k]), JSON.parse(valor), JSON.parse(srv[k]))); }
+    catch (e) { return valor; }
+  }
   async function subir(k) {
+    if (enCurso[k]) { await enCurso[k]; }
     const valor = localStorage.getItem(k);
     if (valor === null || valor === ultimo[k]) return; // null: clave sin datos, nada que subir
+    let fin; enCurso[k] = new Promise(r => (fin = r));
     S.pendientes++; avisar();
     try {
-      const r = await fetch(C.datosEndpoint + '/' + encodeURIComponent(k), {
-        method: 'PUT', headers: { 'content-type': 'application/json' }, credentials: 'include',
-        body: JSON.stringify({ valor, base: ver[k] || 0 }),
-      });
-      if (r.ok) { const j = await r.json(); ver[k] = j.version; ultimo[k] = valor; S.error = null; }
-      else if (r.status === 409) { S.conflicto = true; }
-      else if (r.status === 403) { // perfil sin edición: no se sube; si el servidor explica el motivo, se muestra
-        ultimo[k] = valor;
-        const j = await r.json().catch(() => ({}));
-        if (j.error && j.error !== 'sin permiso de edición') S.error = 'No se guardó: ' + j.error + '. Recarga la página.';
+      for (let intento = 0; intento < 4; intento++) {
+        const envio = combinar(k, valor);
+        const r = await fetch(C.datosEndpoint + '/' + encodeURIComponent(k), {
+          method: 'PUT', headers: { 'content-type': 'application/json' }, credentials: 'include',
+          body: JSON.stringify({ valor: envio, base: ver[k] || 0 }),
+        });
+        if (r.ok) {
+          const j = await r.json(); ver[k] = j.version; srv[k] = envio; ultimo[k] = valor; S.error = null; S.conflicto = false;
+          if (envio !== valor) { S.cambiosRemotos = true; } // se guardó combinado con cambios de otros: conviene recargar
+          break;
+        }
+        if (r.status === 409) { await leerDelServidor(k); if (intento === 3) S.conflicto = true; continue; }
+        if (r.status === 403) { // perfil sin edición: no se sube; si el servidor explica el motivo, se muestra
+          ultimo[k] = valor;
+          const j = await r.json().catch(() => ({}));
+          if (j.error && j.error !== 'sin permiso de edición') S.error = 'No se guardó: ' + j.error + '. Recarga la página.';
+          break;
+        }
+        S.error = 'No se pudo guardar en el servidor (' + r.status + ').';
+        break;
       }
-      else S.error = 'No se pudo guardar en el servidor (' + r.status + ').';
     } catch (e) { S.error = 'Sin conexión: los cambios no se han guardado en el servidor.'; }
     S.pendientes--; avisar();
+    enCurso[k] = null; fin();
   }
   // Sube ya lo pendiente (sin esperar la pausa de 1,5 s). Lo usa Cargar respaldo.
   window.fmoSubirAhora = async function () {
