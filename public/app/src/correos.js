@@ -42,6 +42,13 @@
   };
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Color del programa (brand.js) para la barrita de cada asignación; verde si no hay.
+  const sinTildes = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const colorPrograma = p => {
+    const M = ((window.FMO_BRAND || {}).programas) || {};
+    const k = Object.keys(M).find(x => sinTildes(x) === sinTildes(p));
+    return (k && M[k]) || '#abd037';
+  };
   const llenar = (t, v) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
   const lineaAsig = p => [p.programa, p.institucion + (p.municipio ? ' (' + p.municipio + ')' : ''), p.formato, p.horario ? 'Horario: ' + p.horario : '']
     .filter(Boolean).join(' · ');
@@ -59,7 +66,7 @@
     const detalleTxt = items.map(it => '• ' + lineaAsig(it.asig) + (it.cambios && it.cambios.length
       ? '\n' + it.cambios.map(c => '   – ' + c.campo + ': ' + (c.antes || '—') + ' → ' + (c.despues || '—')).join('\n') : '')).join('\n');
     const detalleHtml = '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:4px 0 8px">' +
-      items.map(it => '<tr><td style="padding:12px 14px;border-left:4px solid #abd037;background:#f6f3fb;border-radius:6px;font-size:14px;color:#2b0d52">' +
+      items.map(it => '<tr><td style="padding:12px 14px;border-left:4px solid ' + colorPrograma(it.asig.programa) + ';background:#f6f3fb;border-radius:6px;font-size:14px;color:#2b0d52">' +
         '<b>' + esc(it.asig.programa) + '</b> · ' + esc(it.asig.institucion) + (it.asig.municipio ? ' <span style="color:#6d6e71">(' + esc(it.asig.municipio) + ')</span>' : '') +
         (it.asig.formato ? '<br><span style="color:#6d6e71">' + esc(it.asig.formato) + (it.asig.horario ? ' · Horario: ' + esc(it.asig.horario) : '') + '</span>' : '') +
         (it.cambios && it.cambios.length ? '<div style="margin-top:8px;font-size:13px">' + it.cambios.map(c =>
