@@ -288,7 +288,9 @@ function BotAsistente({ role, moduleLabel, sectionLabel }) {
       setErrorMsg(msg === 'sin-servicio' ? 'El asistente no está disponible en esta versión de la plataforma.'
         : /rate limit|429|overloaded/i.test(msg) ? 'El asistente está recibiendo muchas consultas. Espera unos segundos e intenta de nuevo.'
         : /too large/i.test(msg) ? 'La pregunta pide demasiados datos a la vez. Acótala por programa, proyecto, institución o semanas.'
-        : 'No pude responder esa pregunta ahora mismo. Intenta de nuevo en un momento.');
+        : 'No pude responder esa pregunta ahora mismo. Intenta de nuevo en un momento.'
+          // Detalle técnico (estado y motivo del servidor) para diagnosticar.
+          + (/^bot \d{3}/.test(msg) ? ' [' + msg.slice(0, 160) + ']' : ''));
       // Retirar la pregunta que falló: si se deja en el hilo queda sin
       // respuesta y en el siguiente turno el modelo contesta esa en vez de la
       // nueva. El texto se devuelve a la caja para poder reintentar.
