@@ -1,5 +1,5 @@
 // Utilidades comunes de las funciones del servidor (Cloudflare Pages Functions).
-import { ROLES } from './_usuarios.js';
+import { ROLES, ELIMINADOR } from './_usuarios.js';
 
 export const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
@@ -40,13 +40,54 @@ export async function correoVerificado(request, env) {
   } catch (e) { return null; }
 }
 
+/* Usuarios: la base está horneada en _usuarios.js (desde src/data_usuarios.js);
+   la pantalla Administración → Usuarios guarda en D1 (clave fmo-usuarios-v1)
+   solo los cambios: { cambios: { correo: { nombre, correo, rol, cargo, activo } } }.
+   La cuenta ELIMINADOR nunca se desactiva ni cambia de perfil. */
+export const CLAVE_USUARIOS = 'fmo-usuarios-v1';
+export const PERFILES = ['admin', 'direccion', 'prof', 'junta'];
+export { ELIMINADOR };
+export async function rolesActuales(env) {
+  const roles = { ...ROLES };
+  try {
+    const fila = await env.DB.prepare('SELECT valor FROM datos WHERE clave = ?1').bind(CLAVE_USUARIOS).first();
+    const cambios = (fila && JSON.parse(fila.valor).cambios) || {};
+    for (const [correo, c] of Object.entries(cambios)) {
+      const k = String(correo).toLowerCase();
+      if (k === ELIMINADOR || !c) continue;
+      if (c.activo === false) delete roles[k];
+      else if (PERFILES.includes(c.rol)) roles[k] = c.rol;
+    }
+  } catch (e) { /* sin D1 o dato dañado: solo la base */ }
+  return roles;
+}
+/* Valida el valor que la pantalla de Usuarios quiere guardar. Devuelve un texto
+   de error o null si está bien. */
+export function validarUsuarios(valor) {
+  let o;
+  try { o = JSON.parse(valor); } catch (e) { return 'no es JSON'; }
+  if (!o || typeof o !== 'object' || !o.cambios || typeof o.cambios !== 'object' || Array.isArray(o.cambios)) return 'falta "cambios"';
+  const lista = Object.entries(o.cambios);
+  if (lista.length > 500) return 'demasiados usuarios';
+  for (const [correo, c] of lista) {
+    if (correo !== String(correo).toLowerCase() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) || correo.length > 120) return 'correo inválido: ' + correo;
+    if (!c || typeof c !== 'object' || c.correo !== correo) return 'datos inválidos para ' + correo;
+    if (correo === ELIMINADOR) return 'la cuenta de administración principal no se puede modificar';
+    if (!PERFILES.includes(c.rol)) return 'perfil inválido para ' + correo;
+    if (typeof c.activo !== 'boolean') return 'estado inválido para ' + correo;
+    if (typeof c.nombre !== 'string' || !c.nombre.trim() || c.nombre.length > 120) return 'nombre inválido para ' + correo;
+    if (c.cargo != null && (typeof c.cargo !== 'string' || c.cargo.length > 160)) return 'cargo inválido para ' + correo;
+  }
+  return null;
+}
+
 /* Identidad verificada por Cloudflare Access. Sin token válido, todo se
    rechaza (salvo en desarrollo local con DEV_EMAIL). */
 export async function identidad(request, env) {
   const correo = (await correoVerificado(request, env)) || String(env.DEV_EMAIL || '').toLowerCase();
   if (!correo) return null;
   const junta = String(env.JUNTA_CORREOS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
-  const rol = junta.includes(correo) ? 'junta' : ROLES[correo] || null;
+  const rol = junta.includes(correo) ? 'junta' : (await rolesActuales(env))[correo] || null;
   return rol ? { correo, rol } : null;
 }
 
@@ -56,7 +97,7 @@ export const ESCRITURA = {
   prof: ['fmo-operativo-v1', 'fmo-asistencia-edits-v1', 'fmo-asistencia-mapeo-v1'],
 };
 export const CLAVES_VALIDAS = ['fmo-tablero-v1', 'fmo-operativo-v1', 'fmo-objetivos-v1', 'fmo-cross-links-v1', 'fmo-aliados-v3',
-  'fmo-asistencia-edits-v1', 'fmo-asistencia-mapeo-v1', 'fmo-eventos-v1', 'fmo-metas-edits-v1'];
+  'fmo-asistencia-edits-v1', 'fmo-asistencia-mapeo-v1', 'fmo-eventos-v1', 'fmo-metas-edits-v1', 'fmo-usuarios-v1'];
 
 /* Límite de uso por persona en una ventana (tabla uso). */
 export async function dentroDelLimite(env, correo, tipo, porMinuto, porDia) {

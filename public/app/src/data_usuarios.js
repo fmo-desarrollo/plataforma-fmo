@@ -193,6 +193,30 @@ window.fmoPuedeEliminar = function () {
   return !!u && (u.correo || '').toLowerCase() === window.FMO_ELIMINADOR;
 };
 
+/* Cambios hechos en Administración → Usuarios (clave fmo-usuarios-v1, en D1).
+   Esta lista es la base; los cambios agregan personas, cambian perfil o cargo
+   y desactivan cuentas. El servidor aplica la misma regla (functions/_lib.js →
+   rolesActuales). La cuenta FMO_ELIMINADOR nunca se modifica. */
+window.FMO_USUARIOS_KEY = 'fmo-usuarios-v1';
+window.FMO_USUARIOS_BASE = window.FMO_USUARIOS.map(u => ({ ...u }));
+window.fmoCambiosUsuarios = function () {
+  try { const o = JSON.parse(localStorage.getItem(window.FMO_USUARIOS_KEY) || 'null'); return (o && o.cambios) || {}; } catch (e) { return {}; }
+};
+window.fmoAplicarUsuarios = function () {
+  const cambios = window.fmoCambiosUsuarios();
+  const lista = window.FMO_USUARIOS_BASE.map(u => ({ ...u }));
+  Object.values(cambios).forEach(c => {
+    if (!c || !c.correo || c.correo === window.FMO_ELIMINADOR) return;
+    const i = lista.findIndex(u => (u.correo || '').toLowerCase() === c.correo);
+    const datos = { nombre: c.nombre, correo: c.correo, rol: c.rol, cargo: c.cargo || '', correoConfirmado: true };
+    if (c.activo === false) { if (i >= 0) lista.splice(i, 1); }
+    else if (i >= 0) lista[i] = { ...lista[i], ...datos };
+    else lista.push({ ...datos, claveTemporal: true });
+  });
+  window.FMO_USUARIOS = lista;
+};
+try { window.fmoAplicarUsuarios(); } catch (e) { /* sin localStorage (empaquetado) */ }
+
 /* Junta Directiva: perfil único y compartido. Clave fija asignada de antemano;
    no se pide cambiarla. Para cambiarla, editar aquí. */
 window.FMO_JUNTA = { usuario: "junta", clave: "fmo2026", label: "Junta Directiva" };

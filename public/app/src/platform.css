@@ -502,3 +502,29 @@ input, select, textarea { font-family: inherit; color: inherit; }
 .pf-aviso .small{font-size:11.5px;color:var(--ink-3)}
 .pf-aviso a{color:var(--purple)}
 .pf-aviso-x{position:absolute;top:8px;right:8px;border:0;background:none;cursor:pointer;color:var(--ink-4);font-size:12px}
+
+/* ===== Administración → Usuarios (src/usuarios.jsx) ===== */
+.usr-ayuda { padding: 14px 16px; margin-bottom: 14px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.usr-sin-cuenta { margin-top: 8px; font-size: 12px; color: var(--warn-deep); }
+.usr-estado { position: relative; margin-bottom: 14px; padding: 10px 40px 10px 14px; border-radius: 10px; font-size: 13px; }
+.usr-estado.ok { background: var(--ok-soft); color: var(--ok-deep); }
+.usr-estado.guardando { background: var(--surface-2); color: var(--ink-2); }
+.usr-estado.error { background: var(--risk-soft); color: var(--risk); }
+.usr-estado .pf-aviso-x { position: absolute; right: 8px; top: 8px; }
+.usr-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 10px; font-size: 10.5px; font-weight: 600; background: var(--purple-soft); color: var(--purple-deep); vertical-align: middle; }
+.usr-tag.principal { background: #abd037; color: #2b0d52; }
+.usr-tag.aviso { background: var(--warn-soft); color: var(--warn-deep); }
+.usr-perfil { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 600; }
+.usr-perfil.admin { background: #7b2cbf; color: #fff; }
+.usr-perfil.direccion { background: #013a52; color: #fff; }
+.usr-perfil.prof { background: #abd037; color: #2b0d52; }
+.usr-perfil.junta { background: var(--surface-2); color: var(--ink-2); }
+.usr-inactivo td { opacity: .55; }
+.usr-inactivo td:last-child { opacity: 1; }
+.usr-perfiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.usr-perfil-op { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; font-family: inherit; }
+.usr-perfil-op b { font-size: 13px; color: var(--ink); }
+.usr-perfil-op span { font-size: 11.5px; color: var(--ink-3); }
+.usr-perfil-op.on { border-color: #7b2cbf; background: var(--purple-soft); }
+.usr-perfil-op.on b { color: var(--purple-deep); }
+.usr-acciones { display: flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; }

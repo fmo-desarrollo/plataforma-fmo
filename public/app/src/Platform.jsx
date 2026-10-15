@@ -61,6 +61,8 @@ const ACCESS = {
 };
 function canAccess(role, module, section) {
   if (module === 'home') return true;
+  // Administración (Usuarios): solo la cuenta principal (FMO_ELIMINADOR).
+  if (module === 'adm') return role === 'admin' && !!(window.fmoPuedeEliminar && window.fmoPuedeEliminar());
   const a = (ACCESS[role] || {})[module];
   if (!a) return false;
   if (a === '*') return true;
@@ -296,6 +298,17 @@ function PlatformSidebar({ role, nav, go, counts, collapsed, toggleGroup }) {
         </button>
         {!collapsed.mo && moItems.map(it => renderItem(it, 'var(--green-deep)'))}
       </div>
+
+      {canAccess(role, 'adm', 'usuarios') && (
+        <div className="pf-group">
+          <button className={`pf-group-head ${collapsed.adm ? 'collapsed' : ''}`} onClick={() => toggleGroup('adm')}>
+            <span className="pf-grp-dot"></span>
+            Administración
+            <span className="pf-chev"><Icon name="chevron" size={13} /></span>
+          </button>
+          {!collapsed.adm && renderItem({ id: 'adm:usuarios', label: 'Usuarios', icon: 'people' }, 'var(--purple)')}
+        </div>
+      )}
 
       <div className="pf-side-foot">
         <div className="pf-muted" style={{ paddingLeft: 4 }}>
@@ -850,12 +863,12 @@ function Platform() {
   }
 
   // crumb labels
-  const moduleLabel = nav.module === 'home' ? 'Inicio' : nav.module === 'ini' ? 'Monitoreo de la Estrategia' : 'Modelo Operativo';
+  const moduleLabel = nav.module === 'home' ? 'Inicio' : nav.module === 'ini' ? 'Monitoreo de la Estrategia' : nav.module === 'adm' ? 'Administración' : 'Modelo Operativo';
   const sectionLabels = {
     'dashboard': 'Dashboard', 'objetivosestrategicos': 'Objetivos Estratégicos',
     'list': 'Iniciativas Estratégicas', 'metas': 'Metas 2026', 'objetivos': 'OKRs por área', 'aliados': 'Aliados', 'ingresos': 'Ingresos 2026', 'programas': 'Programas',
     'proyectos': 'Proyectos', 'municipios': 'Municipios', 'profesionales': 'Profesionales',
-    'reporte': 'Reporte semanal', 'asistencia': 'Asistencia', 'main': '',
+    'reporte': 'Reporte semanal', 'asistencia': 'Asistencia', 'usuarios': 'Usuarios', 'main': '',
   };
   const sectionLabel = sectionLabels[nav.section] || '';
 
@@ -952,6 +965,14 @@ function Platform() {
               {nav.section === 'asistencia' && <Asistencia data={fullData} role={role} />}
               {nav.section === 'profesionales' && <Profesionales data={fullData} setData={setOpData} role={role} />}
               {nav.section === 'reporte' && <Reporte data={fullData} setData={setOpData} role={role} identity={identity} />}
+            </div>
+          </div>
+        )}
+
+        {nav.module === 'adm' && (
+          <div className="mo-scope">
+            <div className="pf-content">
+              {nav.section === 'usuarios' && <UsuariosAdmin profesionales={opData.profesionales} />}
             </div>
           </div>
         )}

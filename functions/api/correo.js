@@ -1,7 +1,6 @@
 // POST /api/correo — correos de la plataforma (alertas de asignación) con
 // Resend. Solo perfiles con edición y solo a cuentas registradas.
-import { json, identidad, dentroDelLimite } from '../_lib.js';
-import { ROLES } from '../_usuarios.js';
+import { json, identidad, dentroDelLimite, rolesActuales } from '../_lib.js';
 
 export async function onRequestPost({ request, env }) {
   const yo = await identidad(request, env);
@@ -11,7 +10,7 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch (e) { return json({ error: 'cuerpo inválido' }, 400); }
   const { to, subject, text, html } = body || {};
   const destino = String(to || '').toLowerCase();
-  if (!ROLES[destino]) return json({ error: 'destinatario no registrado' }, 400);
+  if (!(await rolesActuales(env))[destino]) return json({ error: 'destinatario no registrado' }, 400);
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.RESEND_API_KEY },
