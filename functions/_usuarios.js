@@ -1,4 +1,4 @@
-// Generado por deploy/preparar.mjs (202610150403).
+// Generado por deploy/preparar.mjs (202610150524).
 export const ROLES = {
  "hgaviria@fundaorth.org": "direccion",
  "desarrolloinstitucional@fundaorth.org": "admin",
