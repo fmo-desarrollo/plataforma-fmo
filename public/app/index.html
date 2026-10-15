@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma de Gestión · Fundación Marina Orth</title>
+
+  <meta name="ext-resource-dependency" content="assets/logo-fmo-light.png" data-resource-id="logoLight" />
+  <meta name="ext-resource-dependency" content="assets/logo-fmo-dark.png" data-resource-id="logoDark" />
+  <meta name="ext-resource-dependency" content="assets/logo-fmo.png" data-resource-id="logoLegacy" />
+  <meta name="ext-resource-dependency" content="assets/ic-robot.png" data-resource-id="icRobot" />
+  <meta name="ext-resource-dependency" content="assets/ic-tec.png" data-resource-id="icTec" />
+  <meta name="ext-resource-dependency" content="assets/ic-ingles.png" data-resource-id="icIngles" />
+  <meta name="ext-resource-dependency" content="assets/ic-teach.png" data-resource-id="icTeach" />
+  <meta name="ext-resource-dependency" content="assets/ic-hse.png" data-resource-id="icHse" />
+  <meta name="ext-resource-dependency" content="assets/ic-becas.png" data-resource-id="icBecas" />
+
+  <template id="__bundler_thumbnail" data-bg-color="#7b2cbf">
+    <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="800" fill="#7b2cbf"/>
+      <rect x="360" y="250" width="480" height="300" rx="28" fill="#ffffff"/>
+      <circle cx="600" cy="360" r="58" fill="#abd037"/>
+      <rect x="470" y="450" width="260" height="20" rx="10" fill="#7b2cbf"/>
+      <rect x="510" y="486" width="180" height="14" rx="7" fill="#cbb6e6"/>
+    </svg>
+  </template>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="src/platform.css?v=202610151502" />
+  <link rel="stylesheet" href="src/styles.css?v=202610151502" />
+  <link rel="stylesheet" href="src/operativo.css?v=202610151502" />
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Sistema de marca (fuente única de verdad de color) — antes de todo lo demás -->
+  <script src="src/brand.js?v=202610151502"></script>
+  <script src="src/config.js?v=202610151502"></script>
+  <script src="src/servicios.js?v=202610151502"></script>
+
+  <!-- Operativo data + plain helpers -->
+  <script type="text/babel" data-presets="react" src="src/operativo/data.jsx?v=202610151502"></script>
+  <script src="src/operativo/geo_ac.js?v=202610151502"></script>
+  <script src="src/data_proyectos.js?v=202610151502"></script>
+  <script src="src/data_usuarios.js?v=202610151502"></script>
+  <script src="src/data_horarios.js?v=202610151502"></script>
+  <script src="src/data_asistencia.js?v=202610151502"></script>
+  <script src="src/operativo/asignacion_campos.js?v=202610151502"></script>
+  <script src="src/operativo/renombres.js?v=202610151502"></script>
+  <script src="src/aliados_vinculados.js?v=202610151502"></script>
+  <script src="src/operativo/vinculo_asis.js?v=202610151502"></script>
+  <script src="src/operativo/agenda_hoy.js?v=202610151502"></script>
+  <script src="src/operativo/asistencia_export.js?v=202610151502"></script>
+  <script src="src/data_aliados_matriz.js?v=202610151502"></script>
+  <script src="src/data_metas.js?v=202610151502"></script>
+  <script src="src/data_ingresos.js?v=202610151502"></script>
+  <script src="src/data_eventos.js?v=202610151502"></script>
+  <script src="src/data.js?v=202610151502"></script>
+  <script src="src/data_okr_indicadores.js?v=202610151502"></script>
+  <script src="src/utils.js?v=202610151502"></script>
+  <script src="src/bot/bot_tools.js?v=202610151502"></script>
+
+  <!-- Tweaks shell -->
+  <script type="text/babel" data-presets="react" src="src/tweaks-panel.jsx?v=202610151502"></script>
+
+  <!-- Bot Asistente (chat flotante global) -->
+  <script type="text/babel" data-presets="react" src="src/bot/BotAsistente.jsx?v=202610151502"></script>
+
+  <!-- Operativo UI + modules -->
+  <script type="text/babel" data-presets="react" src="src/operativo/ui.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/charts.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/map.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/dashboard_general.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/dashboard.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/programas.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/proyecto_form.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/proyecto_asignaciones.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/proyecto_editar.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/proyectos.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/municipios.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/linechart.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/asistencia_editor.jsx?v=202610151502"></script>
+  <script src="src/operativo/asistencia_puente.js?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/asistencia.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/horario.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/profesionales_dashboard.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/profesionales.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/operativo/reporte.jsx?v=202610151502"></script>
+
+  <!-- Iniciativas UI + modules -->
+  <script type="text/babel" data-presets="react" src="src/components.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/Dashboard.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/InitiativeDetail.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/InitiativesModule.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/eventos.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/metas.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/ingresos.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/aliados.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/aliados2.jsx?v=202610151502"></script>
+
+  <!-- Platform glue -->
+  <script type="text/babel" data-presets="react" src="src/Home.jsx?v=202610151502"></script>
+  <script type="text/babel" data-presets="react" src="src/Platform.jsx?v=202610151502"></script>
+
+  <script type="text/babel" data-presets="react">
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<window.Platform />);
+  </script>
+</body>
+</html>

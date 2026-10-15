@@ -1,13 +1,16 @@
-// Corre antes de TODA petición (página, src/*.js con los datos horneados y
-// /api/*). Cloudflare Access protege visorth.org, pero la dirección
-// plataforma-fmo.pages.dev queda abierta: sin token válido de Access no se
-// sirve nada y se redirige al dominio protegido.
+// Corre antes de TODA petición. Pública solo la portada (/ y sus imágenes en
+// /assets/, sin datos). La plataforma (/app/, con los datos horneados en
+// src/*.js) y /api/* exigen el token de Cloudflare Access. La dirección
+// plataforma-fmo.pages.dev no tiene Access: sin token se redirige al dominio.
 import { correoVerificado } from './_lib.js';
+
+const PUBLICO = p => p === '/' || p === '/index.html' || p.startsWith('/assets/');
 
 export async function onRequest(context) {
   const { request, env, next } = context;
-  if ((await correoVerificado(request, env)) || env.DEV_EMAIL) return next();
   const url = new URL(request.url);
+  if (PUBLICO(url.pathname)) return next();
+  if ((await correoVerificado(request, env)) || env.DEV_EMAIL) return next();
   const dominio = String(env.DOMINIO || 'visorth.org');
   if (url.hostname !== dominio && request.method === 'GET' && !url.pathname.startsWith('/api/')) {
     return Response.redirect(`https://${dominio}${url.pathname}${url.search}`, 302);

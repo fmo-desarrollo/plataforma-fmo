@@ -2,7 +2,13 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
-/src/*
+/app/
+  Cache-Control: no-cache
+/app/index.html
+  Cache-Control: no-cache
+/app/src/*
   Cache-Control: public, max-age=31536000, immutable
+/app/assets/*
+  Cache-Control: public, max-age=604800
 /assets/*
   Cache-Control: public, max-age=604800
