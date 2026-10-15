@@ -379,9 +379,9 @@ function BotAsistente({ role, moduleLabel, sectionLabel }) {
 
 const BOT_STYLE = `
 .bot-launcher{position:fixed;left:24px;bottom:24px;z-index:999991;width:52px;height:52px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;background:var(--purple);color:#fff;border:none;cursor:pointer;
-  box-shadow:var(--shadow-md);transform:scale(var(--dc-inv-zoom,1));transform-origin:bottom left;transition:background .15s ease;}
-.bot-launcher:hover{background:var(--purple-deep);}
+  display:flex;align-items:center;justify-content:center;background:#abd037;color:#2b0d52;border:3px solid #fff;cursor:pointer;
+  box-shadow:0 8px 22px rgba(20,0,50,.35);transform:scale(var(--dc-inv-zoom,1));transform-origin:bottom left;transition:background .15s ease;}
+.bot-launcher:hover{background:#c2e05a;}
 .bot-launcher-x{font-size:18px;line-height:1;}
 
 .bot-panel{position:fixed;left:24px;bottom:88px;z-index:999990;width:380px;max-width:calc(100vw - 48px);

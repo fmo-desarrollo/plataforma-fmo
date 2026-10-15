@@ -250,6 +250,35 @@ input, select, textarea { font-family: inherit; color: inherit; }
   display: flex; flex-direction: column; gap: 8px;
 }
 
+/* ===== Barra lateral institucional (15-10-2026) =====
+   Morado institucional en ambos temas, logo blanco, íconos verdes y la sección
+   activa rellena de verde. Colores fijos de marca (brand.js): no dependen del tema. */
+.pf-sidebar {
+  background: linear-gradient(180deg, #7b2cbf 0%, #6a22a8 55%, #4e1683 100%);
+  border-right: none; color: #fff;
+}
+.pf-sidebar .pf-brand { border-bottom-color: rgba(255,255,255,.18); padding: 8px 8px 16px; }
+.pf-sidebar .pf-brand img.pf-logo-blanco { display: block; max-width: 176px; }
+.pf-sidebar .pf-nav-top,
+.pf-sidebar .pf-nav-item { color: rgba(255,255,255,.92); }
+.pf-sidebar .pf-nav-top svg,
+.pf-sidebar .pf-nav-item svg { color: #abd037; }
+.pf-sidebar .pf-nav-top:hover,
+.pf-sidebar .pf-nav-item:hover { background: rgba(255,255,255,.12); }
+.pf-sidebar .pf-nav-top.active,
+.pf-sidebar .pf-nav-item.active { background: #abd037; color: #2b0d52; font-weight: 600; box-shadow: 0 4px 14px rgba(20,0,50,.25); }
+.pf-sidebar .pf-nav-top.active svg,
+.pf-sidebar .pf-nav-item.active svg { color: #2b0d52; }
+.pf-sidebar .pf-nav-item.active::before { display: none; }
+.pf-sidebar .pf-nav-item .pf-count { background: rgba(255,255,255,.16); color: #fff; }
+.pf-sidebar .pf-nav-item.active .pf-count { background: rgba(43,13,82,.14); color: #2b0d52; }
+.pf-sidebar .pf-group-head { color: #e4d2fb; }
+.pf-sidebar .pf-group-head:hover { color: #fff; }
+.pf-sidebar .pf-group-head .pf-grp-dot { background: #abd037 !important; }
+.pf-sidebar .pf-side-foot { border-top-color: rgba(255,255,255,.18); padding-left: 68px; min-height: 66px; justify-content: center; } /* deja sitio al botón del bot */
+.pf-sidebar .pf-muted { color: rgba(255,255,255,.65); }
+.pf-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); }
+
 /* ===================== TOPBAR ===================== */
 .pf-main { display: flex; flex-direction: column; min-width: 0; }
 .pf-topbar {

@@ -269,9 +269,9 @@ function PlatformSidebar({ role, nav, go, counts, collapsed, toggleGroup }) {
 
   return (
     <aside className="pf-sidebar">
+      {/* Barra lateral morada en ambos temas: siempre el logo blanco. */}
       <div className="pf-brand">
-        <img className="pf-logo-light" src={(window.__resources && window.__resources.logoLight) || "assets/logo-fmo-light.png"} alt="Fundación Marina Orth" />
-        <img className="pf-logo-dark" src={(window.__resources && window.__resources.logoDark) || "assets/logo-fmo-dark.png"} alt="Fundación Marina Orth" />
+        <img className="pf-logo-blanco" src={(window.__resources && window.__resources.logoDark) || "assets/logo-fmo-dark.png"} alt="Fundación Marina Orth" />
       </div>
 
       <button className={`pf-nav-top ${nav.module === 'home' ? 'active' : ''}`} onClick={() => go('home', 'main')}>
