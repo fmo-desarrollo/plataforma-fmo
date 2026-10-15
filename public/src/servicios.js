@@ -81,7 +81,7 @@
 
   async function subir(k) {
     const valor = localStorage.getItem(k);
-    if (valor === ultimo[k]) return;
+    if (valor === null || valor === ultimo[k]) return; // null: clave sin datos, nada que subir
     S.pendientes++; avisar();
     try {
       const r = await fetch(C.datosEndpoint + '/' + encodeURIComponent(k), {
