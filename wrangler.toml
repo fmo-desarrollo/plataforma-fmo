@@ -10,7 +10,7 @@ database_name = "fmo-plataforma"
 database_id = "dbf86b21-6d88-40ca-969a-438df12e0f94"
 
 [vars]
-BOT_MODELO = "claude-sonnet-4-5"
+BOT_MODELO = "claude-sonnet-5-5"
 BOT_POR_MINUTO = "20"
 BOT_POR_DIA = "400"
 CORREO_REMITENTE = "Plataforma FMO <plataforma@visorth.org>"
