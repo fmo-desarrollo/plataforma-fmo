@@ -17,9 +17,10 @@
    `claveTemporal: true` = todavía no ha definido clave.
    El campo `nombre` debe coincidir con el de Profesionales: es lo que une la
    cuenta con sus asignaciones y su reporte.
-   Sin acceso: Sara Arias, Gabriel Vélez (no están en la lista de empleados activos),
-   y voluntarios e internacionales (Annika Heinrich, Lasania Heath, Angus
-   McDonald, Jana Gul), por decisión de dirección. */
+   Sin acceso: Sara Arias, Gabriel Vélez (no están en la lista de empleados activos).
+   Voluntarios con acceso desde el 15-10-2026: Annika Heinrich, Lasania Heath,
+   Jana Gul, Angus McDonald y Sarah Valadier (perfil prof). Los
+   correos externos (Gmail) deben estar permitidos también en Cloudflare Access. */
 window.FMO_USUARIOS = [
  {
   "nombre": "Henry García Gaviria",
@@ -179,6 +180,46 @@ window.FMO_USUARIOS = [
   "correoConfirmado": true,
   "rol": "prof",
   "cargo": "Profesional de Robótica y Nuevas Tecnologías",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Lasania Heath",
+  "correo": "lasania.heath@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Voluntaria Inglés",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Jana Gul",
+  "correo": "janagul@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Voluntaria Inglés",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Angus McDonald",
+  "correo": "angus5macdonald@gmail.com",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Voluntario Inglés",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Sarah Valadier",
+  "correo": "sarah.valadier@gmail.com",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Voluntaria Inglés",
+  "claveTemporal": true
+ },
+ {
+  "nombre": "Annika Heinrich",
+  "correo": "aheinrich@fundaorth.org",
+  "correoConfirmado": true,
+  "rol": "prof",
+  "cargo": "Voluntaria Inglés",
   "claveTemporal": true
  }
 ];

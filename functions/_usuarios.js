@@ -1,4 +1,4 @@
-// Generado por deploy/preparar.mjs (202610151812).
+// Generado por deploy/preparar.mjs (202610151952).
 export const ROLES = {
  "hgaviria@fundaorth.org": "direccion",
  "desarrolloinstitucional@fundaorth.org": "admin",
@@ -19,6 +19,11 @@ export const ROLES = {
  "m.zuluaga@fundaorth.org": "prof",
  "vescobar@fundaorth.org": "prof",
  "aalzate@fundaorth.org": "prof",
- "mateo.rodriguez@fundaorth.org": "prof"
+ "mateo.rodriguez@fundaorth.org": "prof",
+ "lasania.heath@fundaorth.org": "prof",
+ "janagul@fundaorth.org": "prof",
+ "angus5macdonald@gmail.com": "prof",
+ "sarah.valadier@gmail.com": "prof",
+ "aheinrich@fundaorth.org": "prof"
 };
 export const ELIMINADOR = "desarrolloinstitucional@fundaorth.org";
