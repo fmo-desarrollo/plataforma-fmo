@@ -19,8 +19,7 @@
    cuenta con sus asignaciones y su reporte.
    Sin acceso: Sara Arias, Gabriel Vélez (no están en la lista de empleados activos).
    Voluntarios con acceso desde el 15-10-2026: Annika Heinrich, Lasania Heath,
-   Jana Gul, Angus McDonald y Sarah Valadier (perfil prof). Los
-   correos externos (Gmail) deben estar permitidos también en Cloudflare Access. */
+   Jana Gul, Angus McDonald y Sarah Valadier (perfil prof). */
 window.FMO_USUARIOS = [
  {
   "nombre": "Henry García Gaviria",
@@ -200,7 +199,7 @@ window.FMO_USUARIOS = [
  },
  {
   "nombre": "Angus McDonald",
-  "correo": "angus5macdonald@gmail.com",
+  "correo": "angus.mcdonald@fundaorth.org",
   "correoConfirmado": true,
   "rol": "prof",
   "cargo": "Voluntario Inglés",
@@ -208,7 +207,7 @@ window.FMO_USUARIOS = [
  },
  {
   "nombre": "Sarah Valadier",
-  "correo": "sarah.valadier@gmail.com",
+  "correo": "sarah.valadier@fundaorth.org",
   "correoConfirmado": true,
   "rol": "prof",
   "cargo": "Voluntaria Inglés",
