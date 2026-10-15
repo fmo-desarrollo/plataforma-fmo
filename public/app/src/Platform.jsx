@@ -820,6 +820,14 @@ function Platform() {
 
   const [sync, setSync] = useStateP(() => ({ ...(window.__FMO_SYNC || {}) }));
   useEffectP(() => { const h = () => setSync({ ...(window.__FMO_SYNC || {}) }); window.addEventListener('fmo-sync', h); return () => window.removeEventListener('fmo-sync', h); }, []);
+  const [syncOculto, setSyncOculto] = useStateP(''); // texto del aviso de sincronización que se cerró con ✕
+  const syncMsg = !sync.activo ? null
+    : sync.ok === false ? { alerta: true, titulo: 'Datos sin conexión', texto: 'No se pudieron cargar los datos compartidos. Lo que veas puede estar desactualizado y tus cambios no se guardarán en el servidor.' }
+    : sync.conflicto ? { alerta: true, titulo: 'Cambio sin guardar', texto: 'No se pudo combinar tu último cambio con los de otras personas. Recarga para trabajar sobre la versión más reciente.' }
+    : sync.error ? { alerta: true, titulo: 'Cambio sin guardar', texto: sync.error }
+    : sync.versionNueva ? { alerta: true, titulo: 'Versión nueva de la plataforma', texto: 'Recarga para seguir trabajando. Tus cambios ya están guardados.' }
+    : sync.cambiosRemotos ? { titulo: 'Hay cambios nuevos de otras personas', texto: 'Tus cambios ya están guardados. Recarga para verlos.' }
+    : null;
   // Toda asignación activa tiene su renglón en la parrilla de asistencia, sin
   // importar desde dónde se creó (ficha del proyecto, formulario de proyecto
   // nuevo, tabla general). El renglón queda amarrado a la asignación, así el
@@ -922,18 +930,17 @@ function Platform() {
             </div>
           </div>
         </header>
-        {sync.activo && (sync.conflicto || sync.cambiosRemotos || sync.error || sync.ok === false || sync.versionNueva) && (
-          <div className={'pf-sync-banner ' + (sync.conflicto || sync.ok === false || sync.versionNueva ? 'warn' : '')}>
-            <span>{sync.ok === false ? 'No se pudieron cargar los datos compartidos. Lo que veas puede estar desactualizado y tus cambios no se guardarán en el servidor.'
-              : sync.conflicto ? 'No se pudo combinar tu último cambio con los de otras personas. Recarga para trabajar sobre la versión más reciente.'
-              : sync.error ? sync.error
-              : sync.versionNueva ? 'Hay una versión nueva de la plataforma. Recarga para seguir trabajando (tus cambios ya están guardados).'
-              : 'Hay cambios nuevos de otras personas. Tus cambios ya están guardados; recarga para verlos.'}</span>
-            <button className="btn sm" onClick={() => location.reload()}>Recargar</button>
-          </div>
-        )}
-        {avisos.length > 0 && (
+        {(avisos.length > 0 || (syncMsg && syncMsg.texto !== syncOculto)) && (
           <div className="pf-avisos">
+            {/* Aviso de sincronización: abajo a la derecha, como los de asignación. */}
+            {syncMsg && syncMsg.texto !== syncOculto && (
+              <div className={'pf-aviso' + (syncMsg.alerta ? ' alerta' : '')}>
+                <div><b>{syncMsg.titulo}</b></div>
+                <div className="small">{syncMsg.texto}</div>
+                <div><button className="btn sm" onClick={() => location.reload()}>Recargar</button></div>
+                <button className="pf-aviso-x" onClick={() => setSyncOculto(syncMsg.texto)}>✕</button>
+              </div>
+            )}
             {avisos.map(a => (
               <div key={a.id} className="pf-aviso">
                 <div><b>{a.persona}</b> {a.tipo === 'actualizada' ? (a.n === 1 ? 'recibió la actualización de una asignación' : 'recibió la actualización de ' + a.n + ' asignaciones') : a.tipo === 'retirada' ? (a.n === 1 ? 'ya no tiene a cargo una asignación' : 'ya no tiene a cargo ' + a.n + ' asignaciones') : (a.n === 1 ? 'recibió una asignación nueva' : 'recibió ' + a.n + ' asignaciones nuevas')}.</div>
