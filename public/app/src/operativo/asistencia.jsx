@@ -287,17 +287,18 @@ function Asistencia({ data, role }) {
       </div>
 
       {/* Tabla */}
-      <div className="card" style={{padding:0, overflow:'auto', marginTop:16}}>
+      {/* Encabezado (semanas) y columnas descriptivas fijas: el recuadro se desplaza solo. */}
+      <div className="card att-scroll" style={{padding:0, marginTop:16}}>
         <table className="table att-table">
           <thead><tr>
-            <th style={{position:'sticky',left:0,minWidth:focused?230:150}}>
+            <th className={'att-fija c1' + (focused ? '' : ' ultima')} style={focused ? null : {minWidth:150}}>
               {focused ? 'Institución · actividad' : (dim==='programa'?'Programa':'Proyecto')}
             </th>
-            {focused && <th style={{minWidth:130}}>{dim==='programa'?'Proyecto':'Programa'}</th>}
-            {focused && <th style={{minWidth:110}}>Modalidad</th>}
-            {focused && <th style={{minWidth:150}}>Profesional asignado</th>}
+            {focused && <th className="att-fija c2">{dim==='programa'?'Proyecto':'Programa'}</th>}
+            {focused && <th className="att-fija c3">Modalidad</th>}
+            {focused && <th className="att-fija c4">Profesional asignado</th>}
+            {focused && <th className="att-fija c5 ultima" title={'Promedio de estudiantes de las 3 últimas semanas cerradas (' + labels.slice(Math.max(0, iCerr - 2), iCerr + 1).join(', ') + '). Solo clubes y bootcamps de Robótica, Nuevas Tecnologías y HSE. Crítico < 17 · Regular 17–20 · Estable 20–24 · Positivo 24–25 · Sobresaliente > 25'}>Nivel de asistencia</th>}
             {focused && hayTL && <th className="num" style={{minWidth:120}} title="TeachLabs: docentes formados · estudiantes a cargo de esos docentes (beneficiarios indirectos). Máximo semanal.">Docentes · indirectos</th>}
-            {focused && <th style={{minWidth:128}} title={'Promedio de estudiantes de las 3 últimas semanas cerradas (' + labels.slice(Math.max(0, iCerr - 2), iCerr + 1).join(', ') + '). Solo clubes y bootcamps de Robótica, Nuevas Tecnologías y HSE. Crítico < 17 · Regular 17–20 · Estable 20–24 · Positivo 24–25 · Sobresaliente > 25'}>Nivel de asistencia</th>}
             {labels.map(l => <th key={l} className="num" style={{whiteSpace:'nowrap'}}>{l}</th>)}
             {semanasPendientes.map(l => <th key={l} className="num att-pend" style={{whiteSpace:'nowrap'}} title="Semana aún no reportada">{l}</th>)}
             <th className="num">Total</th>
@@ -305,23 +306,23 @@ function Asistencia({ data, role }) {
           <tbody>
             {focused ? detalle.map(x => (
               <tr key={x.key}>
-                <td className="name" style={{position:'sticky',left:0,background:'var(--bg-elev)'}}>
+                <td className="name att-fija c1">
                   <span className="att-vdot" style={{background:(seriesAll.find(s=>s.name===focused)||{}).color}}></span>
                   {x.institucion}
                   <div className="att-sub">{x.actividad}</div>
                 </td>
-                <td className="small muted">{x.contexto}</td>
-                <td className="small muted"><span className="att-vdot" style={{background:MOD_COLOR[x.modalidad]}}></span>{x.modalidad}</td>
-                <td className="small">{x.profesionales.length ? x.profesionales.join(', ') : <span className="subtle">sin asignar</span>}</td>
+                <td className="small muted att-fija c2">{x.contexto}</td>
+                <td className="small muted att-fija c3"><span className="att-vdot" style={{background:MOD_COLOR[x.modalidad]}}></span>{x.modalidad}</td>
+                <td className="small att-fija c4">{x.profesionales.length ? x.profesionales.join(', ') : <span className="subtle">sin asignar</span>}</td>
+                <td className="att-fija c5 ultima">{x.nivel ? <span className="att-nivel" style={{'--nv': x.nivel.color}} title={x.nivel.avg != null ? 'Promedio ' + x.nivel.avg.toFixed(1).replace('.', ',') + ' estudiantes' : 'Sin asistencia en las 3 últimas semanas cerradas'}>{x.nivel.label}{x.nivel.avg != null && <b>{x.nivel.avg.toFixed(1).replace('.', ',')}</b>}</span> : <span className="subtle small">—</span>}</td>
                 {hayTL && <td className="num small">{x.tl ? <>{x.tl.doc.toLocaleString('es-CO')} · {x.tl.ind.toLocaleString('es-CO')}</> : <span className="subtle">—</span>}</td>}
-                <td>{x.nivel ? <span className="att-nivel" style={{'--nv': x.nivel.color}} title={x.nivel.avg != null ? 'Promedio ' + x.nivel.avg.toFixed(1).replace('.', ',') + ' estudiantes' : 'Sin asistencia en las 3 últimas semanas cerradas'}>{x.nivel.label}{x.nivel.avg != null && <b>{x.nivel.avg.toFixed(1).replace('.', ',')}</b>}</span> : <span className="subtle small">—</span>}</td>
                 {x.values.map((v,i)=><td key={i} className="num">{v?v.toLocaleString('es-CO'):'—'}</td>)}
                 {semanasPendientes.map(l=><td key={l} className="num att-pend"></td>)}
                 <td className="num"><strong>{x.total.toLocaleString('es-CO')}</strong></td>
               </tr>
             )) : seriesAll.map(s => (
               <tr key={s.name}>
-                <td className="name" style={{position:'sticky',left:0,background:'var(--bg-elev)'}}>
+                <td className="name att-fija c1 ultima">
                   <span className="att-vdot" style={{background:s.color}}></span>{s.name}
                 </td>
                 {s.values.map((v,i)=><td key={i} className="num">{v?v.toLocaleString('es-CO'):'—'}</td>)}
@@ -335,11 +336,11 @@ function Asistencia({ data, role }) {
               </div></td></tr>
             )}
             <tr className="att-total-row">
-              <td style={{position:'sticky',left:0,background:'var(--bg-elev)'}}><strong>Total{sufijo?' · '+sufijo:''}</strong></td>
-              {focused && <td></td>}
-              {focused && <td></td>}
-              {focused && <td></td>}
-              {focused && <td></td>}
+              <td className={'att-fija c1' + (focused ? '' : ' ultima')}><strong>Total{sufijo?' · '+sufijo:''}</strong></td>
+              {focused && <td className="att-fija c2"></td>}
+              {focused && <td className="att-fija c3"></td>}
+              {focused && <td className="att-fija c4"></td>}
+              {focused && <td className="att-fija c5 ultima"></td>}
               {focused && hayTL && <td className="num small"><strong>{detalle.reduce((s, x) => s + (x.tl ? x.tl.doc : 0), 0).toLocaleString('es-CO')} · {detalle.reduce((s, x) => s + (x.tl ? x.tl.ind : 0), 0).toLocaleString('es-CO')}</strong></td>}
               {filaTotal.map((v,i)=><td key={i} className="num"><strong>{v.toLocaleString('es-CO')}</strong></td>)}
               {semanasPendientes.map(l=><td key={l} className="num att-pend"></td>)}

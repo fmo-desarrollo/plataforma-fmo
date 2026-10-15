@@ -969,3 +969,24 @@
 .mo-scope .prog-bar span{display:block;height:100%;border-radius:2px}
 .mo-scope .att-table th.att-pend{color:var(--ink-3);font-weight:500;background:var(--bg-soft,rgba(0,0,0,.02))}
 .mo-scope .att-table td.att-pend{background:var(--bg-soft,rgba(0,0,0,.02))}
+
+/* ===== Tabla de asistencia: semanas y columnas descriptivas fijas (15-10-2026) =====
+   El recuadro se desplaza por sí mismo (alto máximo) para que la fila de semanas
+   quede fija; con un filtro activo se fijan Institución · actividad, Proyecto,
+   Modalidad, Profesional asignado y Nivel de asistencia. */
+.mo-scope .att-scroll { overflow: auto; max-height: calc(100vh - 150px); }
+.mo-scope .att-table thead th { position: sticky; top: 0; z-index: 2; }
+.mo-scope .att-table .att-fija { position: sticky; z-index: 1; background: var(--bg-elev); box-sizing: border-box; }
+.mo-scope .att-table thead th.att-fija { z-index: 3; }
+.mo-scope .att-table tr:hover td.att-fija { background: var(--bg-elev); }
+.mo-scope .att-table .att-fija.c1 { left: 0;     width: 220px; min-width: 220px; max-width: 220px; }
+.mo-scope .att-table .att-fija.c2 { left: 220px; width: 130px; min-width: 130px; max-width: 130px; }
+.mo-scope .att-table .att-fija.c3 { left: 350px; width: 105px; min-width: 105px; max-width: 105px; }
+.mo-scope .att-table .att-fija.c4 { left: 455px; width: 150px; min-width: 150px; max-width: 150px; overflow-wrap: anywhere; }
+.mo-scope .att-table .att-fija.c5 { left: 605px; width: 125px; min-width: 125px; max-width: 125px; }
+.mo-scope .att-table .att-fija.ultima { box-shadow: 8px 0 10px -8px rgba(20, 0, 50, .28); }
+@media (max-width: 900px) {
+  .mo-scope .att-table .att-fija.c2, .mo-scope .att-table .att-fija.c3,
+  .mo-scope .att-table .att-fija.c4, .mo-scope .att-table .att-fija.c5 { position: static; box-shadow: none; }
+  .mo-scope .att-table .att-fija.c1 { box-shadow: 8px 0 10px -8px rgba(20, 0, 50, .28); }
+}

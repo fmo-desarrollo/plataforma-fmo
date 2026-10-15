@@ -496,7 +496,7 @@ input, select, textarea { font-family: inherit; color: inherit; }
 /* Sincronización y avisos de asignación */
 .pf-sync-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 24px 0;padding:10px 14px;border-radius:10px;font-size:12.5px;background:color-mix(in srgb,var(--purple) 10%,var(--card));border:1px solid color-mix(in srgb,var(--purple) 30%,transparent)}
 .pf-sync-banner.warn{background:color-mix(in srgb,#E0852C 12%,var(--card));border-color:color-mix(in srgb,#E0852C 45%,transparent)}
-.pf-avisos{position:fixed;left:20px;bottom:20px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:380px}
+.pf-avisos{position:fixed;right:20px;bottom:20px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:380px}
 .pf-aviso{position:relative;padding:12px 34px 12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:0;box-shadow:0 10px 30px rgba(0,0,0,.14);font-size:12.5px;display:flex;flex-direction:column;gap:4px}
 .pf-aviso::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--green)}
 .pf-aviso .small{font-size:11.5px;color:var(--ink-3)}
