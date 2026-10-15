@@ -42,7 +42,8 @@ function InitiativesModule({
         <InitiativeDetail
           initiative={selected}
           onBack={() => setSelectedId(null)}
-          updateInitiative={updateInitiative}
+          updateInitiative={role === 'admin' ? updateInitiative : () => {}}
+          soloLectura={role !== 'admin'}
           onOpenArea={openArea}
           objetivos={objetivos}
         />

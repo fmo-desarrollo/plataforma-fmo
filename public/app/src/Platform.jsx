@@ -23,6 +23,8 @@ const ROLES = {
     desc: 'Acceso completo: estrategia, operación, equipo, aliados y proyección.', icon: 'grid' },
   direccion: { label: 'Dirección Ejecutiva', av: 'DE', code: 'FMO-EJECUTIVA-2026',
     desc: 'Toda la plataforma en modo consulta, sin edición.', icon: 'flag' },
+  coord: { label: 'Coordinación', av: 'CO', code: 'FMO-COORD-2026',
+    desc: 'Ve toda la plataforma; edita horarios y asignaciones de los profesionales.', icon: 'people' },
   prof:  { label: 'Profesionales y formadores', av: 'PF', code: 'FMO-EQUIPO-2026',
     desc: 'Tu reporte semanal, tu horario y el panorama operativo.', icon: 'user' },
   aliado:{ label: 'Aliados', av: 'AL', code: 'FMO-ALIADOS-2026',
@@ -51,13 +53,17 @@ function buscarUsuario(login) {
   return (window.FMO_USUARIOS || []).find(u => (u.correo || '').toLowerCase() === conArroba) || null;
 }
 
-/* Allowed sections per role (home always allowed). admin = todo. */
+/* Secciones que ve cada nivel (Inicio siempre). Niveles desde el 15-10-2026:
+   junta = solo dashboards; direccion = todo sin editar; admin = todo y edita
+   (usuarios, eliminar y respaldos: solo FMO_ELIMINADOR); coord = todo, edita
+   solo horarios y asignaciones; prof = Inicio, panorama operativo y su reporte. */
 const ACCESS = {
   admin:  { ini: '*', mo: '*' },
   direccion: { ini: '*', mo: '*' },
-  prof:   { ini: ['objetivosestrategicos', 'list', 'metas', 'objetivos', 'aliados'], mo: ['reporte', 'dashboard', 'asistencia'] },
+  coord:  { ini: '*', mo: '*' },
+  prof:   { ini: [], mo: ['reporte', 'dashboard'] },
   aliado: { ini: ['aliados', 'objetivosestrategicos'], mo: ['dashboard', 'programas', 'proyectos', 'municipios', 'asistencia'] },
-  junta:  { ini: ['objetivosestrategicos', 'metas', 'objetivos', 'aliados'], mo: ['programas', 'proyectos', 'asistencia'] },
+  junta:  { ini: ['dashboard'], mo: ['dashboard'] },
 };
 function canAccess(role, module, section) {
   if (module === 'home') return true;
@@ -73,7 +79,7 @@ function firstAllowed(role) {
   // default landing per role
   if (role === 'aliado') return { module: 'ini', section: 'aliados' };
   if (role === 'prof') return { module: 'mo', section: 'reporte' };
-  if (role === 'junta') return { module: 'ini', section: 'objetivosestrategicos' };
+  if (role === 'junta') return { module: 'home', section: 'main' };
   return { module: 'home', section: 'main' };
 }
 
@@ -212,7 +218,6 @@ function PlatformSidebar({ role, nav, go, counts, collapsed, toggleGroup }) {
   const moItemsProf = [
     { id: 'mo:reporte', label: 'Mi reporte semanal', icon: 'report' },
     { id: 'mo:dashboard', label: 'Panorama operativo', icon: 'grid' },
-    { id: 'mo:asistencia', label: 'Asistencia', icon: 'report' },
   ];
   const iniItemsProf = [
     { id: 'ini:objetivosestrategicos', label: 'Objetivos Estratégicos', icon: 'flag' },
@@ -227,10 +232,7 @@ function PlatformSidebar({ role, nav, go, counts, collapsed, toggleGroup }) {
     { id: 'ini:objetivosestrategicos', label: 'Objetivos Estratégicos', icon: 'flag' },
   ];
   const iniItemsJunta = [
-    { id: 'ini:objetivosestrategicos', label: 'Objetivos Estratégicos', icon: 'flag' },
-    { id: 'ini:metas', label: 'Metas 2026', icon: 'flag' },
-    { id: 'ini:objetivos', label: 'OKRs por área', icon: 'target2' },
-    { id: 'ini:aliados', label: 'Aliados', icon: 'user' },
+    { id: 'ini:dashboard', label: 'Dashboard', icon: 'dashboard' },
   ];
   const moItemsAliado = [
     { id: 'mo:dashboard', label: 'Panorama de impacto', icon: 'grid' },
@@ -240,19 +242,17 @@ function PlatformSidebar({ role, nav, go, counts, collapsed, toggleGroup }) {
     { id: 'mo:asistencia', label: 'Asistencia', icon: 'report' },
   ];
   const moItemsJunta = [
-    { id: 'mo:programas', label: 'Programas', icon: 'list' },
-    { id: 'mo:proyectos', label: 'Proyectos', icon: 'folder', count: counts.formalProjects },
-    { id: 'mo:asistencia', label: 'Asistencia', icon: 'report' },
+    { id: 'mo:dashboard', label: 'Dashboard', icon: 'grid' },
   ];
 
-  const moItems = role === 'admin' || role === 'direccion' ? moItemsAdmin
+  const moItems = role === 'admin' || role === 'direccion' || role === 'coord' ? moItemsAdmin
     : role === 'aliado' ? moItemsAliado
     : role === 'junta' ? moItemsJunta
     : moItemsProf;
-  const iniList = role === 'admin' || role === 'direccion' ? iniItems
+  const iniList = role === 'admin' || role === 'direccion' || role === 'coord' ? iniItems
     : role === 'aliado' ? iniItemsAliado
     : role === 'junta' ? iniItemsJunta
-    : iniItemsProf;
+    : []; // Profesionales: sin Estrategia
 
   const cur = `${nav.module}:${nav.section}`;
 
@@ -281,14 +281,16 @@ function PlatformSidebar({ role, nav, go, counts, collapsed, toggleGroup }) {
         Inicio
       </button>
 
-      <div className="pf-group">
-        <button className={`pf-group-head ${collapsed.ini ? 'collapsed' : ''}`} onClick={() => toggleGroup('ini')}>
-          <span className="pf-grp-dot" style={{ background: 'var(--purple)' }}></span>
-          Monitoreo de la Estrategia
-          <span className="pf-chev"><Icon name="chevron" size={13} /></span>
-        </button>
-        {!collapsed.ini && iniList.map(it => renderItem(it, 'var(--purple)'))}
-      </div>
+      {iniList.length > 0 && (
+        <div className="pf-group">
+          <button className={`pf-group-head ${collapsed.ini ? 'collapsed' : ''}`} onClick={() => toggleGroup('ini')}>
+            <span className="pf-grp-dot" style={{ background: 'var(--purple)' }}></span>
+            Monitoreo de la Estrategia
+            <span className="pf-chev"><Icon name="chevron" size={13} /></span>
+          </button>
+          {!collapsed.ini && iniList.map(it => renderItem(it, 'var(--purple)'))}
+        </div>
+      )}
 
       <div className="pf-group">
         <button className={`pf-group-head ${collapsed.mo ? 'collapsed' : ''}`} onClick={() => toggleGroup('mo')}>
@@ -901,6 +903,8 @@ function Platform() {
               <span className="pf-role-av">{ROLES[role] ? ROLES[role].av : '?'}</span>
               <span className="pf-role-name">{identity || (ROLES[role] ? ROLES[role].label : role)}</span>
               {role === 'direccion' && <span className="pf-ro-pill" title="Esta capa ve toda la plataforma, sin editar">Solo lectura</span>}
+              {role === 'coord' && <span className="pf-ro-pill" title="Ve toda la plataforma; edita horarios y asignaciones de los profesionales">Coordinación</span>}
+              {role === 'junta' && <span className="pf-ro-pill" title="Ve los dashboards de la plataforma">Junta Directiva</span>}
               <button className="pf-logout" onClick={logout}>Salir</button>
             </div>
           </div>

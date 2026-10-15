@@ -90,7 +90,11 @@
       });
       if (r.ok) { const j = await r.json(); ver[k] = j.version; ultimo[k] = valor; S.error = null; }
       else if (r.status === 409) { S.conflicto = true; }
-      else if (r.status === 403) { ultimo[k] = valor; } // perfil sin edición: no se sube
+      else if (r.status === 403) { // perfil sin edición: no se sube; si el servidor explica el motivo, se muestra
+        ultimo[k] = valor;
+        const j = await r.json().catch(() => ({}));
+        if (j.error && j.error !== 'sin permiso de edición') S.error = 'No se guardó: ' + j.error + '. Recarga la página.';
+      }
       else S.error = 'No se pudo guardar en el servidor (' + r.status + ').';
     } catch (e) { S.error = 'Sin conexión: los cambios no se han guardado en el servidor.'; }
     S.pendientes--; avisar();

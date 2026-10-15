@@ -3,7 +3,7 @@ function Reporte({ data, setData, role, identity }) {
   const [tab, setTab] = React.useState('asignaciones');
   // 'direccion' (Dirección Ejecutiva) ve el reporte de TODO el equipo, igual que
   // Operaciones, pero sin acciones de envío ni edición.
-  const vistaEquipo = role === 'admin' || role === 'direccion';
+  const vistaEquipo = role === 'admin' || role === 'direccion' || role === 'coord';
   const profName = !vistaEquipo ? identity : null;
   return (
     <>
@@ -63,7 +63,7 @@ function ReporteAsignaciones({ data, setData, role, identity }) {
   return (
     <>
       <div className="filter-bar">
-        {role === 'admin' || role === 'direccion' ? (
+        {role === 'admin' || role === 'direccion' || role === 'coord' ? (
           <select className="select" style={{maxWidth:240}} value={prof} onChange={e => setProf(e.target.value)}>
             {docentes.map(p => <option key={p.nombre} value={p.nombre}>{p.nombre}</option>)}
           </select>
@@ -323,7 +323,7 @@ function ReporteAsistencias({ data, setData, role, identity }) {
   return (
     <>
       <div className="filter-bar">
-        {role === 'admin' || role === 'direccion' ? (
+        {role === 'admin' || role === 'direccion' || role === 'coord' ? (
           <select className="select" style={{maxWidth:220}} value={prof} onChange={e => { setProf(e.target.value); setSelId(''); }}>
             {docentes.map(p => <option key={p.nombre} value={p.nombre}>{p.nombre}</option>)}
           </select>
@@ -335,7 +335,7 @@ function ReporteAsistencias({ data, setData, role, identity }) {
           {asignaciones.map(a => <option key={a.id} value={a.id}>{a.nombre ? a.nombre + ' · ' : ''}{a.programa} · {a.institucion} ({a.municipio})</option>)}
         </select>
         <div className="spacer" style={{flex:1}}></div>
-        {sel && role !== 'direccion' && <button className="btn primary" style={{whiteSpace:'nowrap', flexShrink:0}} onClick={() => enviarAParrilla(false)}><MOIcon.check/> Enviar asistencia a la parrilla</button>}
+        {sel && (role !== 'direccion' && role !== 'coord') && <button className="btn primary" style={{whiteSpace:'nowrap', flexShrink:0}} onClick={() => enviarAParrilla(false)}><MOIcon.check/> Enviar asistencia a la parrilla</button>}
       </div>
       {volcado && (
         <div className={'rep-volcado ' + (volcado.ok && volcado.n > 0 ? 'ok' : volcado.ok && !(volcado.pendientes || []).length ? 'info' : 'warn')}>
@@ -391,6 +391,8 @@ function ReporteAsistencias({ data, setData, role, identity }) {
             </span>
           </div>
 
+          {/* Dirección y Coordinación consultan la asistencia sin editarla. */}
+          <fieldset className="ro-fieldset" disabled={role === 'direccion' || role === 'coord'}>
           {modo==='grueso' ? (
             <div className="card" style={{padding:0, overflow:'auto'}}>
               <table className="table att-table">
@@ -418,7 +420,7 @@ function ReporteAsistencias({ data, setData, role, identity }) {
                           : (grupo.roster.length ? 'Calculado del listado nominal' : 'Sin listado: escribe el total')}
                       </td>
                       <td>
-                        {esTotalManual(f) && role !== 'direccion' && (
+                        {esTotalManual(f) && (role !== 'direccion' && role !== 'coord') && (
                           <button className="icon-btn" title="Volver al cálculo del listado" onClick={() => setTotalSesion(f, '')}>↺</button>
                         )}
                       </td>
@@ -430,7 +432,7 @@ function ReporteAsistencias({ data, setData, role, identity }) {
                 </tbody>
               </table>
               <div style={{padding:'10px 14px', borderTop:'1px solid var(--border)', display:'flex', gap:10, alignItems:'center', flexWrap:'wrap'}}>
-                {role !== 'direccion' && <button className="btn sm" onClick={() => setShowAddFecha(true)}><MOIcon.plus/> Añadir sesión</button>}
+                {(role !== 'direccion' && role !== 'coord') && <button className="btn sm" onClick={() => setShowAddFecha(true)}><MOIcon.plus/> Añadir sesión</button>}
                 <span className="small muted">
                   {grupo.fechas.length} sesión{grupo.fechas.length!==1?'es':''} · el mayor total de cada semana es el que se envía a la parrilla
                 </span>
@@ -453,7 +455,7 @@ function ReporteAsistencias({ data, setData, role, identity }) {
                     </th>
                   ))}
                   <th style={{width:40}}>
-                    {role !== 'direccion' && <button className="icon-btn" title="Añadir fecha" onClick={() => setShowAddFecha(true)}><MOIcon.plus/></button>}
+                    {(role !== 'direccion' && role !== 'coord') && <button className="icon-btn" title="Añadir fecha" onClick={() => setShowAddFecha(true)}><MOIcon.plus/></button>}
                   </th>
                 </tr>
               </thead>
@@ -495,8 +497,8 @@ function ReporteAsistencias({ data, setData, role, identity }) {
               </tbody>
             </table>
             <div style={{padding:'10px 14px', borderTop:'1px solid var(--border)'}}>
-              {role !== 'direccion' && <button className="btn sm" onClick={() => setShowAddStudent(true)}><MOIcon.plus/> Añadir {unidad.toLowerCase()}</button>}
-              {grupo.roster.length === 0 && role !== 'direccion' && (
+              {(role !== 'direccion' && role !== 'coord') && <button className="btn sm" onClick={() => setShowAddStudent(true)}><MOIcon.plus/> Añadir {unidad.toLowerCase()}</button>}
+              {grupo.roster.length === 0 && (role !== 'direccion' && role !== 'coord') && (
                 <button className="btn sm" style={{marginLeft:8}} onClick={generarListaBase}>
                   Generar lista de {sel && sel.estudiantes ? sel.estudiantes : 12} cupos
                 </button>
@@ -505,6 +507,7 @@ function ReporteAsistencias({ data, setData, role, identity }) {
             </div>
           </div>
           )}
+          </fieldset>
         </>
       )}
 

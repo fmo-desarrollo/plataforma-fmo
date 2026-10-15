@@ -86,7 +86,7 @@ function MODashboard({ view, setView, data, onSelectMuni, role }) {
       </div>
       <div className="dash-fuente small muted">
         Sesiones leídas del calendario de cada profesional o del horario de sus asignaciones «En implementación». Estudiantes según la última asistencia reportada de cada grupo (sin repetir grupos con varias sesiones).
-        {ag.sinHorario > 0 && <> <b>{ag.sinHorario} asignaciones en implementación no tienen un horario legible</b> y no se cuentan{role === 'admin' || role === 'direccion' ? <>: <button className="linklike" onClick={() => setVerSinH(v => !v)}>{verSinH ? 'ocultar' : 'ver cuáles'}</button></> : '.'}</>}
+        {ag.sinHorario > 0 && <> <b>{ag.sinHorario} asignaciones en implementación no tienen un horario legible</b> y no se cuentan{role === 'admin' || role === 'direccion' || role === 'coord' ? <>: <button className="linklike" onClick={() => setVerSinH(v => !v)}>{verSinH ? 'ocultar' : 'ver cuáles'}</button></> : '.'}</>}
         {verSinH && ag.sinHorario > 0 && (
           <ul className="dash-sinh">{ag.sinHorarioLista.map(p => <li key={p.id}><ProgramDot programa={p.programa} size={7}/> {p.institucion} · {p.programa} · {p.persona || 'sin profesional'} <span className="subtle">— horario: «{p.horario || 'vacío'}»</span></li>)}</ul>
         )}

@@ -7,8 +7,9 @@
 const PERFILES_USUARIO = [
   { id: 'admin', label: 'Administración', desc: 'Ve y edita todo' },
   { id: 'direccion', label: 'Dirección', desc: 'Ve todo, no edita' },
-  { id: 'prof', label: 'Profesional', desc: 'Sus asignaciones y su reporte' },
-  { id: 'junta', label: 'Junta', desc: 'Estrategia, programas, proyectos y asistencia' },
+  { id: 'coord', label: 'Coordinación', desc: 'Ve todo; edita horarios y asignaciones' },
+  { id: 'prof', label: 'Profesional', desc: 'Su calendario, su reporte y el panorama' },
+  { id: 'junta', label: 'Junta', desc: 'Solo los dashboards' },
 ];
 const perfilLabel = id => (PERFILES_USUARIO.find(p => p.id === id) || {}).label || id;
 const correoValido = c => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);

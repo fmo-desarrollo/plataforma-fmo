@@ -4,7 +4,7 @@ import { json, identidad, dentroDelLimite, rolesActuales } from '../_lib.js';
 
 export async function onRequestPost({ request, env }) {
   const yo = await identidad(request, env);
-  if (!yo || yo.rol !== 'admin') return json({ error: 'sin permiso' }, 403);
+  if (!yo || (yo.rol !== 'admin' && yo.rol !== 'coord')) return json({ error: 'sin permiso' }, 403); // quienes asignan
   if (!(await dentroDelLimite(env, yo.correo, 'correo', 30, 300))) return json({ error: 'límite de correos' }, 429);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'cuerpo inválido' }, 400); }

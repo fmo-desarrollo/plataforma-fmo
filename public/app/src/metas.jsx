@@ -190,7 +190,7 @@ function MetasView({ role }) {
                       <div className="meta-detail-lbl" style={{ marginTop: 12, marginBottom: 2 }}>
                         Registro de eventos
                       </div>
-                      <EventosTable categoria={evCat} meta={m.meta} />
+                      <EventosTable categoria={evCat} meta={m.meta} soloLectura={!puedeEditar} />
                     </>
                   )}
                 </div>

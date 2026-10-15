@@ -31,7 +31,7 @@ window.eventosCount = function (categoria) {
   return loadEventos().filter(e => e.categoria === categoria && e.estado === 'realizado').length;
 };
 
-function EventosTable({ categoria, meta }) {
+function EventosTable({ categoria, meta, soloLectura }) {
   const [rows, setRows] = React.useState(() => loadEventos());
   const [editing, setEditing] = React.useState(null);
   const [draft, setDraft] = React.useState(null);
@@ -149,7 +149,7 @@ function EventosTable({ categoria, meta }) {
                 <td className="ev-soft">{ev.objetivo || <span className="ev-empty">—</span>}</td>
                 <td><span className={`ev-estado ev-${ev.estado}`}>{(ESTADOS.find(s => s.id === ev.estado) || {}).label || ev.estado}</span></td>
                 <td className="ev-actions">
-                  <button className="ev-btn" onClick={() => startEdit(ev)} title="Editar"><Icon name="pencil" size={12} /></button>
+                  {!soloLectura && <button className="ev-btn" onClick={() => startEdit(ev)} title="Editar"><Icon name="pencil" size={12} /></button>}
                   {window.fmoPuedeEliminar && window.fmoPuedeEliminar() && <button className="ev-btn ev-btn-del" onClick={() => removeRow(ev.id)} title="Eliminar"><Icon name="trash" size={12} /></button>}
                 </td>
               </tr>
@@ -162,7 +162,7 @@ function EventosTable({ categoria, meta }) {
       </div>
 
       <div className="ev-foot">
-        <button className="ev-add" onClick={addRow}><Icon name="plus" size={12} /> Agregar evento</button>
+        {!soloLectura && <button className="ev-add" onClick={addRow}><Icon name="plus" size={12} /> Agregar evento</button>}
         <span className="ev-hint">Doble clic en una fila para editarla. Los cambios se guardan automáticamente.</span>
       </div>
     </div>

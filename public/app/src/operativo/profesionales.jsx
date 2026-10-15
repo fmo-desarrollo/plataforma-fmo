@@ -3,6 +3,8 @@ function Profesionales({ data, setData, role }) {
   // La capa Dirección Ejecutiva (y cualquier otra que no sea admin) ve el módulo
   // completo pero sin acciones de escritura.
   const puedeEditar = role === 'admin';
+  // Horarios y asignaciones desde el calendario: también Coordinación.
+  const puedeProgramar = role === 'admin' || role === 'coord';
   const [expanded, setExpanded] = React.useState(null);
   const [showAdd, setShowAdd] = React.useState(false);
   const [editProf, setEditProf] = React.useState(null);
@@ -187,7 +189,7 @@ function Profesionales({ data, setData, role }) {
                   <div className="inline-detail">
                     {!monitoreado(p)
                       ? <CoordinatorDetail prof={p} inis={inis} projects={data.projects} />
-                      : <WeeklySchedule prof={p} projects={data.projects} horarios={horarios} onChange={setHorario} onAssign={notifyAssign} onAddRecurring={addRecurringSlots} onDeleteSeries={deleteSeries} readOnly={!puedeEditar} />}
+                      : <WeeklySchedule prof={p} projects={data.projects} horarios={horarios} onChange={setHorario} onAssign={notifyAssign} onAddRecurring={addRecurringSlots} onDeleteSeries={deleteSeries} readOnly={!puedeProgramar} />}
                   </div>
                 </td></tr>}
               </React.Fragment>;

@@ -40,7 +40,7 @@ const BOT_SUGERENCIAS = [
 ];
 
 const BOT_ROLE_LABEL = {
-  admin: 'Dirección y Operaciones', direccion: 'Dirección Ejecutiva (solo lectura)', prof: 'Profesionales y formadores',
+  admin: 'Dirección y Operaciones', direccion: 'Dirección Ejecutiva (solo lectura)', coord: 'Coordinación (consulta todo; edita horarios y asignaciones)', prof: 'Profesionales y formadores',
   aliado: 'Aliados', junta: 'Junta Directiva',
 };
 

@@ -1,16 +1,17 @@
 /* Usuarios y accesos de la plataforma — corte 23-09-2026.
    Correos tomados de "Lista de empleados activos fmo 2026.xlsx" (20 personas);
    todos quedan confirmados: el correo ES la credencial del primer ingreso.
-   CUATRO CAPAS:
-     direccion → solo lectura de TODA la aplicación: Dirección Ejecutiva y
-                 Profesional Administrativo y de RR. HH.
-     admin     → Desarrollo Institucional, Coordinación de Operaciones y las
-                 coordinaciones de área: ven y editan todo.
-     prof      → Profesionales y formadores: sus asignaciones y su reporte.
-     junta     → Junta Directiva: perfil único compartido, entra con usuario
-                 (no correo) y ve Objetivos, Metas, OKRs y Aliados en
-                 Estrategia, y Programas, Proyectos y Asistencia en el Modelo
-                 Operativo.
+   CINCO NIVELES (15-10-2026; ACCESS en src/Platform.jsx):
+     junta     → Junta Directiva: solo Inicio y los dashboards.
+     direccion → Dirección Ejecutiva y Profesional Administrativo y de RR. HH.:
+                 ven toda la aplicación, sin editar.
+     admin     → Desarrollo Institucional y Coordinación de Proyectos y
+                 Operaciones: ven y editan todo. Usuarios, eliminar y respaldos
+                 solo FMO_ELIMINADOR.
+     coord     → Coordinaciones de área: ven todo (incluido Ingresos) y editan
+                 solo horarios y asignaciones de los profesionales.
+     prof      → Profesionales y formadores: Inicio, panorama operativo y su
+                 reporte semanal (calendario y asistencia).
    PRIMER ACCESO SIN CLAVE: la primera vez se entra solo con el correo y la
    persona define ahí su clave (fmo_claves_v1), obligatoria en adelante.
    `claveTemporal: true` = todavía no ha definido clave.
@@ -48,7 +49,7 @@ window.FMO_USUARIOS = [
   "nombre": "Sofia Barrios",
   "correo": "obarrios@fundaorth.org",
   "correoConfirmado": true,
-  "rol": "admin",
+  "rol": "coord",
   "cargo": "Coordinadora de TeachLabs y Metodológica",
   "claveTemporal": true
  },
@@ -56,7 +57,7 @@ window.FMO_USUARIOS = [
   "nombre": "Santiago Galeano",
   "correo": "sgaleano@fundaorth.org",
   "correoConfirmado": true,
-  "rol": "admin",
+  "rol": "coord",
   "cargo": "Coordinador de Robótica y Nuevas Tecnologías",
   "claveTemporal": true
  },
@@ -64,7 +65,7 @@ window.FMO_USUARIOS = [
   "nombre": "Nicolás Tamayo",
   "correo": "wtamayo@fundaorth.org",
   "correoConfirmado": true,
-  "rol": "admin",
+  "rol": "coord",
   "cargo": "Coordinador de Inglés",
   "claveTemporal": true
  },
@@ -72,7 +73,7 @@ window.FMO_USUARIOS = [
   "nombre": "Yuri Torres",
   "correo": "ytorres@fundaorth.org",
   "correoConfirmado": true,
-  "rol": "admin",
+  "rol": "coord",
   "cargo": "Coordinadora Administrativa y Financiera",
   "claveTemporal": true
  },
@@ -80,7 +81,7 @@ window.FMO_USUARIOS = [
   "nombre": "Luisa Vélez",
   "correo": "comunicaciones@fundaorth.org",
   "correoConfirmado": true,
-  "rol": "admin",
+  "rol": "coord",
   "cargo": "Coordinadora de Comunicaciones",
   "claveTemporal": true
  },
@@ -88,7 +89,7 @@ window.FMO_USUARIOS = [
   "nombre": "Sofía Muñoz",
   "correo": "habilidades@fundaorth.org",
   "correoConfirmado": true,
-  "rol": "admin",
+  "rol": "coord",
   "cargo": "Coordinadora de Habilidades para la Vida y Habilidades Socioemocionales",
   "claveTemporal": true
  },
@@ -96,7 +97,7 @@ window.FMO_USUARIOS = [
   "nombre": "Nathalia Otálvaro",
   "correo": "voluntariosybecas@fundaorth.org",
   "correoConfirmado": true,
-  "rol": "admin",
+  "rol": "coord",
   "cargo": "Coordinadora de Voluntarios y Becas",
   "claveTemporal": true
  },

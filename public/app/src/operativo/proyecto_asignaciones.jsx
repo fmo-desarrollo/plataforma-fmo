@@ -13,7 +13,8 @@ function AsignacionesDeProyecto({ proyecto, data, setData, role, onSetHorario, o
   // formulario de nuevo proyecto).
   const [calAbierto, setCalAbierto] = React.useState(false);
 
-  const isAdmin = role === 'admin';
+  // Asignaciones (no el proyecto): Administración y Coordinación.
+  const isAdmin = role === 'admin' || role === 'coord';
   const MAP = window.PARRILLA_TO_FORMAL || {};
   const PROGRAMAS = Object.keys(window.PROGRAM_META || {});
   const FORMATOS = window.FORMATOS_ASIGNACION || ['Clubes', 'Bootcamps', 'Asesorías'];

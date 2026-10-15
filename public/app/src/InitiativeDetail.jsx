@@ -2,7 +2,7 @@
 
 const { useState: useStateDet, useMemo: useMemoDet, useRef: useRefDet } = React;
 
-function InitiativeDetail({ initiative, onBack, updateInitiative, onOpenArea, objetivos }) {
+function InitiativeDetail({ initiative, onBack, updateInitiative, onOpenArea, objetivos, soloLectura }) {
   const [tab, setTab] = useStateDet('gantt');
   const [editingAct, setEditingAct] = useStateDet(null); // activity being edited in modal, or 'new'
 
@@ -123,6 +123,8 @@ function InitiativeDetail({ initiative, onBack, updateInitiative, onOpenArea, ob
         })()}
       </div>
 
+      {soloLectura && <div className="ro-nota">Vista de consulta: solo Administración edita las iniciativas.</div>}
+
       {/* Tabs */}
       <div className="tabs">
         <button className={`tab ${tab === 'gantt' ? 'active' : ''}`} onClick={() => setTab('gantt')}>
@@ -142,10 +144,11 @@ function InitiativeDetail({ initiative, onBack, updateInitiative, onOpenArea, ob
       {tab === 'gantt' && (
         <GanttView
           initiative={ini}
-          onActivityClick={(a) => setEditingAct(a)}
+          onActivityClick={(a) => { if (!soloLectura) setEditingAct(a); }}
         />
       )}
 
+      <fieldset className="ro-fieldset" disabled={!!soloLectura}>
       {tab === 'activities' && (
         <ActivitiesTable
           initiative={ini}
@@ -169,8 +172,9 @@ function InitiativeDetail({ initiative, onBack, updateInitiative, onOpenArea, ob
       {tab === 'ficha' && (
         <FichaView initiative={ini} />
       )}
+      </fieldset>
 
-      {editingAct && (
+      {editingAct && !soloLectura && (
         <ActivityModal
           activity={editingAct === 'new' ? null : editingAct}
           totalWeight={totalWeight}

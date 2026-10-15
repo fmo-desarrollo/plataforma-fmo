@@ -45,7 +45,7 @@ export async function correoVerificado(request, env) {
    solo los cambios: { cambios: { correo: { nombre, correo, rol, cargo, activo } } }.
    La cuenta ELIMINADOR nunca se desactiva ni cambia de perfil. */
 export const CLAVE_USUARIOS = 'fmo-usuarios-v1';
-export const PERFILES = ['admin', 'direccion', 'prof', 'junta'];
+export const PERFILES = ['admin', 'direccion', 'coord', 'prof', 'junta'];
 export { ELIMINADOR };
 export async function rolesActuales(env) {
   const roles = { ...ROLES };
@@ -91,11 +91,29 @@ export async function identidad(request, env) {
   return rol ? { correo, rol } : null;
 }
 
-/* Qué claves de datos puede escribir cada perfil. Dirección y Junta: ninguna. */
+/* Qué claves de datos puede escribir cada perfil. Dirección y Junta: ninguna.
+   Coordinación: solo los datos operativos, y dentro de ellos solo asignaciones,
+   horarios y notificaciones (ver cambioPermitido). */
 export const ESCRITURA = {
   admin: '*',
+  coord: ['fmo-operativo-v1'],
   prof: ['fmo-operativo-v1', 'fmo-asistencia-edits-v1', 'fmo-asistencia-mapeo-v1'],
 };
+const CAMPOS_COORD = ['projects', 'horarios', 'notifs'];
+const estable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
+  ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
+/* Devuelve un texto de error si el perfil cambió partes que no le corresponden. */
+export function cambioPermitido(rol, clave, anterior, nuevo) {
+  if (rol !== 'coord' || clave !== 'fmo-operativo-v1') return null;
+  let a, b;
+  try { a = anterior ? JSON.parse(anterior) : {}; b = JSON.parse(nuevo); } catch (e) { return 'datos inválidos'; }
+  if (!b || typeof b !== 'object') return 'datos inválidos';
+  for (const k of new Set([...Object.keys(a || {}), ...Object.keys(b)])) {
+    if (CAMPOS_COORD.includes(k)) continue;
+    if (estable((a || {})[k]) !== estable(b[k])) return 'Coordinación solo puede cambiar horarios y asignaciones (' + k + ')';
+  }
+  return null;
+}
 export const CLAVES_VALIDAS = ['fmo-tablero-v1', 'fmo-operativo-v1', 'fmo-objetivos-v1', 'fmo-cross-links-v1', 'fmo-aliados-v3',
   'fmo-asistencia-edits-v1', 'fmo-asistencia-mapeo-v1', 'fmo-eventos-v1', 'fmo-metas-edits-v1', 'fmo-usuarios-v1'];
 
