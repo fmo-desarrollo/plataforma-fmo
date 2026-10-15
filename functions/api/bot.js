@@ -24,18 +24,29 @@ export async function onRequestPost({ request, env }) {
     messages,
     tools: herramientas.length ? herramientas : undefined,
   };
-  for (let intento = 0; intento < 3; intento++) {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify(payload),
-    });
-    if (r.status === 429 || r.status === 529 || r.status >= 500) {
-      if (intento < 2) { await new Promise(s => setTimeout(s, 1200 * (intento + 1) ** 2)); continue; }
-      return json({ error: 'overloaded' }, 429);
+  if (!env.ANTHROPIC_API_KEY) { console.error('bot: falta el secreto ANTHROPIC_API_KEY'); return json({ error: 'bot sin configurar' }, 500); }
+  try {
+    for (let intento = 0; intento < 3; intento++) {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': String(env.ANTHROPIC_API_KEY).trim(), 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify(payload),
+      });
+      if (r.status === 429 || r.status === 529 || r.status >= 500) {
+        console.error('bot: Anthropic', r.status, (await r.text()).slice(0, 300));
+        if (intento < 2) { await new Promise(s => setTimeout(s, 1200 * (intento + 1) ** 2)); continue; }
+        return json({ error: 'overloaded' }, 429);
+      }
+      const data = await r.json().catch(() => null);
+      if (!r.ok) {
+        const motivo = (data && data.error && data.error.message) || 'error de la API';
+        console.error('bot: Anthropic', r.status, motivo);
+        return json({ error: motivo }, r.status === 401 || r.status === 403 ? 502 : r.status);
+      }
+      return json({ content: data.content, stop_reason: data.stop_reason });
     }
-    const data = await r.json();
-    if (!r.ok) return json({ error: (data && data.error && data.error.message) || 'error de la API' }, r.status);
-    return json({ content: data.content, stop_reason: data.stop_reason });
+  } catch (e) {
+    console.error('bot: excepción', String(e && e.stack || e));
+    return json({ error: 'error interno del bot' }, 500);
   }
 }
