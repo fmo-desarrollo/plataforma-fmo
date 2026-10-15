@@ -26,8 +26,12 @@
       asuntoVarias: 'Se retiraron {n} asignaciones a tu cargo en la plataforma FMO',
       cuerpo: 'Hola, {nombre}:\n\nLa siguiente asignación ya no está a tu cargo en la Plataforma de Gestión Estratégica de la Fundación Marina Orth:\n\n{detalle}\n\nSi tienes dudas, escríbenos respondiendo este correo.',
     },
-    firma: 'Un abrazo,\nEquipo de Desarrollo Institucional\nFundación Marina Orth · Educando para el futuro',
+    firma: 'Un abrazo,',
   };
+
+  /* Firma en imagen (única, fija): assets/firma-correo.png, pública en visorth.org. */
+  const FIRMA_IMG = 'https://visorth.org/assets/firma-correo.png';
+  const FIRMA_TXT = 'Daniel Bustamante Fernández · Director de Desarrollo Institucional · Fundación Marina Orth';
 
   window.fmoPlantillas = function () {
     let guardadas = {};
@@ -63,7 +67,7 @@
         '</td></tr><tr><td style="height:8px"></td></tr>').join('') + '</table>';
     const subject = llenar(items.length === 1 ? T.asunto : T.asuntoVarias, vars).slice(0, 200);
     const cuerpoTxt = llenar(T.cuerpo, { ...vars, detalle: detalleTxt });
-    const text = cuerpoTxt + '\n\nAbrir la plataforma: ' + enlace + '\n\n' + P.firma;
+    const text = cuerpoTxt + '\n\nAbrir la plataforma: ' + enlace + '\n\n' + P.firma + '\n' + FIRMA_TXT;
     // HTML: párrafos del texto; {detalle} se reemplaza por la tabla.
     const partes = String(T.cuerpo).split('{detalle}');
     const parrafos = s => llenar(s, vars).split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
@@ -77,7 +81,8 @@
       '<tr><td style="padding:8px 32px 0"><div style="display:inline-block;padding:4px 10px;border-radius:20px;background:#f1e8fa;color:#7b2cbf;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase">' + esc(T.etiqueta) + '</div></td></tr>' +
       '<tr><td style="padding:16px 32px 4px">' + cuerpoHtml + '</td></tr>' +
       '<tr><td style="padding:4px 32px 22px"><a href="' + esc(enlace) + '" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#7b2cbf;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px">Abrir la plataforma →</a></td></tr>' +
-      '<tr><td style="padding:18px 32px 26px;border-top:1px solid #eee;font-size:14px;line-height:1.6;color:#4a4b4f">' + esc(P.firma).replace(/\n/g, '<br>') + '</td></tr>' +
+      '<tr><td style="padding:18px 32px 10px;border-top:1px solid #eee;font-size:14px;line-height:1.6;color:#4a4b4f">' + esc(P.firma).replace(/\n/g, '<br>') + '</td></tr>' +
+      '<tr><td style="padding:4px 32px 26px"><img src="' + FIRMA_IMG + '" alt="' + esc(FIRMA_TXT) + '" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px"></td></tr>' +
       '</table><div style="font-family:Arial,sans-serif;font-size:11px;color:#9a9ba0;margin-top:12px">Plataforma de Gestión Estratégica · Fundación Marina Orth · visorth.org</div>' +
       '</td></tr></table></body></html>';
     return { subject, text, html };
