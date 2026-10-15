@@ -9,7 +9,10 @@ function LineChart({ labels, series, height = 280, showLegend = true, area = fal
   const n = labels.length;
   const allVals = series.flatMap(s => s.values).filter(v => v != null);
   const maxV = Math.max(10, ...allVals);
-  const niceMax = Math.ceil(maxV / 500) * 500 || maxV;
+  // Tope "redondo" proporcional a los datos (1, 2 o 5 × 10^k): las gráficas de un
+  // solo profesional no quedan aplastadas por una escala pensada para los totales.
+  const paso = (() => { const b = Math.pow(10, Math.floor(Math.log10(maxV / 4))); return [1, 2, 5, 10].map(m => m * b).find(s => maxV / s <= 5) || b * 10; })();
+  const niceMax = Math.ceil(maxV / paso) * paso || maxV;
   const x = i => padL + (n <= 1 ? 0 : (i / (n - 1)) * iw);
   const y = v => padT + ih - (v / niceMax) * ih;
   const yticks = 4;

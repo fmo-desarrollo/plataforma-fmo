@@ -54,7 +54,7 @@
 
   /* ---------- Datos compartidos ---------- */
   const SYNC_KEYS = ['fmo-tablero-v1', 'fmo-operativo-v1', 'fmo-objetivos-v1', 'fmo-cross-links-v1', 'fmo-aliados-v3',
-    'fmo-asistencia-edits-v1', 'fmo-asistencia-mapeo-v1', 'fmo-eventos-v1', 'fmo-metas-edits-v1', 'fmo-usuarios-v1'];
+    'fmo-asistencia-edits-v1', 'fmo-asistencia-mapeo-v1', 'fmo-eventos-v1', 'fmo-metas-edits-v1', 'fmo-usuarios-v1', 'fmo-plantillas-v1'];
   window.FMO_SYNC_KEYS = SYNC_KEYS;
   window.__FMO_SYNC = { activo: !!C.datosEndpoint, ok: null, pendientes: 0, conflicto: false, cambiosRemotos: false };
   if (!C.datosEndpoint) return;

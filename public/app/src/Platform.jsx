@@ -61,7 +61,7 @@ const ACCESS = {
   admin:  { ini: '*', mo: '*' },
   direccion: { ini: '*', mo: '*' },
   coord:  { ini: '*', mo: '*' },
-  prof:   { ini: [], mo: ['reporte', 'dashboard'] },
+  prof:   { ini: [], mo: ['mis', 'reporte'] },
   aliado: { ini: ['aliados', 'objetivosestrategicos'], mo: ['dashboard', 'programas', 'proyectos', 'municipios', 'asistencia'] },
   junta:  { ini: ['dashboard'], mo: ['dashboard'] },
 };
@@ -78,7 +78,7 @@ window.canAccess = canAccess;
 function firstAllowed(role) {
   // default landing per role
   if (role === 'aliado') return { module: 'ini', section: 'aliados' };
-  if (role === 'prof') return { module: 'mo', section: 'reporte' };
+  if (role === 'prof') return { module: 'mo', section: 'mis' };
   if (role === 'junta') return { module: 'home', section: 'main' };
   return { module: 'home', section: 'main' };
 }
@@ -216,8 +216,8 @@ function PlatformSidebar({ role, nav, go, counts, collapsed, toggleGroup }) {
     { id: 'mo:reporte', label: 'Reporte semanal', icon: 'report' },
   ];
   const moItemsProf = [
+    { id: 'mo:mis', label: 'Mis asignaciones', icon: 'grid' },
     { id: 'mo:reporte', label: 'Mi reporte semanal', icon: 'report' },
-    { id: 'mo:dashboard', label: 'Panorama operativo', icon: 'grid' },
   ];
   const iniItemsProf = [
     { id: 'ini:objetivosestrategicos', label: 'Objetivos Estratégicos', icon: 'flag' },
@@ -295,7 +295,7 @@ function PlatformSidebar({ role, nav, go, counts, collapsed, toggleGroup }) {
       <div className="pf-group">
         <button className={`pf-group-head ${collapsed.mo ? 'collapsed' : ''}`} onClick={() => toggleGroup('mo')}>
           <span className="pf-grp-dot" style={{ background: 'var(--green-deep)' }}></span>
-          Modelo Operativo
+          {role === 'prof' ? 'Mi espacio' : 'Modelo Operativo'}
           <span className="pf-chev"><Icon name="chevron" size={13} /></span>
         </button>
         {!collapsed.mo && moItems.map(it => renderItem(it, 'var(--green-deep)'))}
@@ -309,6 +309,7 @@ function PlatformSidebar({ role, nav, go, counts, collapsed, toggleGroup }) {
             <span className="pf-chev"><Icon name="chevron" size={13} /></span>
           </button>
           {!collapsed.adm && renderItem({ id: 'adm:usuarios', label: 'Usuarios', icon: 'people' }, 'var(--purple)')}
+          {!collapsed.adm && renderItem({ id: 'adm:correos', label: 'Correos', icon: 'send' }, 'var(--purple)')}
         </div>
       )}
 
@@ -379,9 +380,10 @@ function NotifBell({ notifs, onRead }) {
               {notifs.map(n => (
                 <div key={n.id} className={`pf-notif-item ${n.read ? '' : 'unread'}`}>
                   <div className="pf-notif-ic"><Icon name="flag" size={13} /></div>
-                  {n.type === 'proyecto' ? (
+                  {n.asig ? (
                   <div className="pf-notif-body">
-                    <div className="pf-notif-title">Te asignaron un grupo</div>
+                    <div className="pf-notif-title">{n.type === 'actualizada' ? 'Se actualizó tu asignación' : n.type === 'retirada' ? 'Ya no tienes a cargo esta asignación' : 'Te asignaron un grupo'}</div>
+                    {n.type === 'actualizada' && n.cambios && n.cambios.length > 0 && <div className="pf-notif-meta">Cambió: {n.cambios.join(', ').toLowerCase()}</div>}
                     <div className="pf-notif-fila"><strong>{n.asig.programa}</strong> · {n.asig.institucion}</div>
                     <div className="pf-notif-meta">{[n.asig.proyecto, n.asig.formato, n.asig.municipio].filter(Boolean).join(' · ')}</div>
                     {n.asig.horario && <div className="pf-notif-meta">Horario: {n.asig.horario}</div>}
@@ -752,54 +754,65 @@ function Platform() {
   // Expose ops data so the Aliados view (in the ini module) can count linked entregas
   useEffectP(() => { window.__FMO_OPDATA = opData; }, [opData]);
 
-  /* Alertas de asignación: cuando a una asignación operativa le aparece un
-     profesional que antes no tenía (nueva, reasignada o compartida), se le
-     deja una notificación en la plataforma y se le envía un correo. La
-     primera pasada solo toma la foto: cargar la app no notifica nada. */
+  /* Alertas de asignación (campana + correo con las plantillas de
+     Administración → Correos). Se compara una foto de cada asignación:
+       · nueva: le aparece una persona que antes no tenía (nueva, reasignada o compartida);
+       · actualizada: misma persona y cambió horario, lugar, programa, formato,
+         modalidad, estado o proyecto;
+       · retirada: la persona sale de la asignación o la asignación se elimina.
+     La primera pasada solo toma la foto: cargar la app no notifica nada. */
   const fotoAsig = React.useRef(null);
   const [avisos, setAvisos] = useStateP([]);
   useEffectP(() => {
     const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     const pers = s => String(s || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
-    const ahora = new Map((opData.projects || []).map(p => [p.id, pers(p.persona)]));
+    const CAMPOS = [['horario', 'Horario'], ['frecuencia', 'Frecuencia'], ['sesiones', 'Sesiones'], ['institucion', 'Institución'],
+      ['espacio', 'Espacio'], ['municipio', 'Municipio'], ['programa', 'Programa'], ['formato', 'Formato'], ['modalidad', 'Modalidad'],
+      ['estado', 'Estado'], ['proyectoFormal', 'Proyecto']];
+    const ahora = new Map((opData.projects || []).map(p => [p.id, { p, personas: pers(p.persona) }]));
     const antes = fotoAsig.current;
     fotoAsig.current = ahora;
-    if (!antes || role === 'junta' || role === 'direccion') return;
+    if (!antes || role === 'junta' || role === 'direccion' || role === 'prof') return;
     const R = opData.renombresEquipo || {};
-    const porPersona = {};
-    (opData.projects || []).forEach(p => {
-      const prev = antes.get(p.id) || [];
-      (ahora.get(p.id) || []).forEach(n => {
-        if (prev.some(x => nk(x) === nk(n))) return;
-        if (prev.some(x => R[x] === n)) return; // renombre, no asignación nueva
-        if (p.estado === 'Cerrado') return;
-        (porPersona[n] = porPersona[n] || []).push(p);
+    const igual = (a, b) => nk(a) === nk(b) || R[a] === b;
+    const porTipo = { nueva: {}, actualizada: {}, retirada: {} };
+    const agregar = (tipo, n, asig, cambios) => { (porTipo[tipo][n] = porTipo[tipo][n] || []).push({ asig, cambios }); };
+    ahora.forEach(({ p, personas }, id) => {
+      const prev = antes.get(id);
+      const prevPers = prev ? prev.personas : [];
+      personas.forEach(n => {
+        if (!prevPers.some(x => igual(x, n))) { if (p.estado !== 'Cerrado') agregar('nueva', n, p); return; }
+        const cambios = CAMPOS.filter(([k]) => String(prev.p[k] == null ? '' : prev.p[k]) !== String(p[k] == null ? '' : p[k]))
+          .map(([k, campo]) => ({ campo, antes: String(prev.p[k] == null ? '' : prev.p[k]), despues: String(p[k] == null ? '' : p[k]) }));
+        if (cambios.length) agregar('actualizada', n, p, cambios);
       });
+      prevPers.forEach(n => { if (!personas.some(x => igual(n, x))) agregar('retirada', n, prev.p); });
     });
-    const nombres = Object.keys(porPersona);
-    if (!nombres.length) return;
+    antes.forEach(({ p, personas }, id) => { if (!ahora.has(id)) personas.forEach(n => agregar('retirada', n, p)); });
+    const lotes = [];
+    Object.entries(porTipo).forEach(([tipo, m]) => Object.entries(m).forEach(([n, items]) => lotes.push({ tipo, n, items })));
+    if (!lotes.length) return;
     const ts = Date.now();
-    const C = window.FMO_CONFIG || {};
-    const nuevos = [];
+    const TIPO_NOTIF = { nueva: 'proyecto', actualizada: 'actualizada', retirada: 'retirada' };
     setOpData(d => {
       const notifs = { ...(d.notifs || {}) };
-      nombres.forEach(n => {
-        notifs[n] = [...porPersona[n].map(p => ({ id: 'n' + ts + Math.random().toString(36).slice(2, 6), type: 'proyecto', ts, read: false,
-          asig: { id: p.id, programa: p.programa, institucion: p.institucion, municipio: p.municipio, proyecto: window.asisFormalDeAsignacion ? window.asisFormalDeAsignacion(p) : p.proyecto, formato: p.formato, modalidad: p.modalidad, horario: p.horario } })), ...(notifs[n] || [])].slice(0, 60);
+      lotes.forEach(({ tipo, n, items }) => {
+        notifs[n] = [...items.map(({ asig: p, cambios }) => ({ id: 'n' + ts + Math.random().toString(36).slice(2, 6), type: TIPO_NOTIF[tipo], ts, read: false,
+          cambios: cambios ? cambios.map(c => c.campo) : undefined,
+          asig: { id: p.id, programa: p.programa, institucion: p.institucion, municipio: p.municipio, proyecto: window.asisFormalDeAsignacion ? window.asisFormalDeAsignacion(p) : p.proyecto, formato: p.formato, modalidad: p.modalidad, horario: p.horario } })),
+          ...(notifs[n] || [])].slice(0, 60);
       });
       return { ...d, notifs };
     });
-    nombres.forEach(n => {
+    const plantillas = window.fmoPlantillas ? window.fmoPlantillas() : null;
+    const nuevos = [];
+    lotes.forEach(({ tipo, n, items }) => {
       const u = (window.FMO_USUARIOS || []).find(x => nk(x.nombre) === nk(n));
-      const lista = porPersona[n];
-      const asunto = lista.length === 1 ? `Nueva asignación: ${lista[0].programa} en ${lista[0].institucion}` : `Tienes ${lista.length} asignaciones nuevas en la plataforma FMO`;
-      const lineas = lista.map(p => `• ${p.programa} · ${p.institucion}${p.municipio ? ' (' + p.municipio + ')' : ''}${p.formato ? ' · ' + p.formato : ''}${p.horario ? ' · Horario: ' + p.horario : ''}`);
-      const texto = `Hola, ${n.split(' ')[0]}:\n\nSe te asignó en la Plataforma de Gestión Estratégica de la Fundación Marina Orth:\n\n${lineas.join('\n')}\n\nRevísalo en «Mi reporte semanal»${C.urlPlataforma ? ': ' + C.urlPlataforma : ''}.\n\nFundación Marina Orth`;
-      const html = `<p>Hola, ${n.split(' ')[0]}:</p><p>Se te asignó en la Plataforma de Gestión Estratégica de la Fundación Marina Orth:</p><ul>${lista.map(p => `<li><b>${p.programa}</b> · ${p.institucion}${p.municipio ? ' (' + p.municipio + ')' : ''}${p.formato ? ' · ' + p.formato : ''}${p.horario ? '<br><span style="color:#555">Horario: ' + p.horario + '</span>' : ''}</li>`).join('')}</ul><p>Revísalo en «Mi reporte semanal»${C.urlPlataforma ? `: <a href="${C.urlPlataforma}">${C.urlPlataforma}</a>` : ''}.</p><p>Fundación Marina Orth</p>`;
-      const aviso = { id: n + ts, persona: n, n: lista.length, correo: u && u.correo, estado: u && u.correo ? 'enviando' : 'sin-correo',
-        mailto: u && u.correo ? `mailto:${u.correo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(texto)}` : null };
+      const correo = window.fmoArmarCorreo ? window.fmoArmarCorreo(tipo, n, items, plantillas) : null;
+      const aviso = { id: tipo + n + ts, tipo, persona: n, n: items.length, correo: u && u.correo, estado: u && u.correo && correo ? 'enviando' : 'sin-correo',
+        mailto: u && u.correo && correo ? `mailto:${u.correo}?subject=${encodeURIComponent(correo.subject)}&body=${encodeURIComponent(correo.text)}` : null };
       nuevos.push(aviso);
-      if (u && u.correo) window.fmoEnviarCorreo({ to: u.correo, subject: asunto, text: texto, html })
+      if (u && u.correo && correo) window.fmoEnviarCorreo({ to: u.correo, subject: correo.subject, text: correo.text, html: correo.html })
         .then(r => setAvisos(a => a.map(x => x.id === aviso.id ? { ...x, estado: r.estado } : x)));
     });
     setAvisos(a => [...nuevos, ...a].slice(0, 6));
@@ -865,12 +878,12 @@ function Platform() {
   }
 
   // crumb labels
-  const moduleLabel = nav.module === 'home' ? 'Inicio' : nav.module === 'ini' ? 'Monitoreo de la Estrategia' : nav.module === 'adm' ? 'Administración' : 'Modelo Operativo';
+  const moduleLabel = nav.module === 'home' ? 'Inicio' : nav.module === 'ini' ? 'Monitoreo de la Estrategia' : nav.module === 'adm' ? 'Administración' : role === 'prof' ? 'Mi espacio' : 'Modelo Operativo';
   const sectionLabels = {
     'dashboard': 'Dashboard', 'objetivosestrategicos': 'Objetivos Estratégicos',
     'list': 'Iniciativas Estratégicas', 'metas': 'Metas 2026', 'objetivos': 'OKRs por área', 'aliados': 'Aliados', 'ingresos': 'Ingresos 2026', 'programas': 'Programas',
     'proyectos': 'Proyectos', 'municipios': 'Municipios', 'profesionales': 'Profesionales',
-    'reporte': 'Reporte semanal', 'asistencia': 'Asistencia', 'usuarios': 'Usuarios', 'main': '',
+    'reporte': 'Reporte semanal', 'asistencia': 'Asistencia', 'usuarios': 'Usuarios', 'correos': 'Correos', 'mis': 'Mis asignaciones', 'main': '',
   };
   const sectionLabel = sectionLabels[nav.section] || '';
 
@@ -922,7 +935,7 @@ function Platform() {
           <div className="pf-avisos">
             {avisos.map(a => (
               <div key={a.id} className="pf-aviso">
-                <div><b>{a.persona}</b> recibió {a.n === 1 ? 'una asignación nueva' : a.n + ' asignaciones nuevas'}.</div>
+                <div><b>{a.persona}</b> {a.tipo === 'actualizada' ? (a.n === 1 ? 'recibió la actualización de una asignación' : 'recibió la actualización de ' + a.n + ' asignaciones') : a.tipo === 'retirada' ? (a.n === 1 ? 'ya no tiene a cargo una asignación' : 'ya no tiene a cargo ' + a.n + ' asignaciones') : (a.n === 1 ? 'recibió una asignación nueva' : 'recibió ' + a.n + ' asignaciones nuevas')}.</div>
                 <div className="small">
                   Notificación en la plataforma: enviada · Correo: {a.estado === 'enviado' ? 'enviado' : a.estado === 'enviando' ? 'enviando…' : a.estado === 'sin-correo' ? 'sin correo registrado' : a.estado === 'sin-servicio' ? 'no configurado en esta versión' : 'falló'}
                   {(a.estado === 'sin-servicio' || a.estado === 'error') && a.mailto && <> · <a href={a.mailto}>Enviarlo desde mi correo</a></>}
@@ -969,6 +982,7 @@ function Platform() {
               {nav.section === 'asistencia' && <Asistencia data={fullData} role={role} />}
               {nav.section === 'profesionales' && <Profesionales data={fullData} setData={setOpData} role={role} />}
               {nav.section === 'reporte' && <Reporte data={fullData} setData={setOpData} role={role} identity={identity} />}
+              {nav.section === 'mis' && <MisAsignaciones data={fullData} setData={setOpData} identity={identity} />}
             </div>
           </div>
         )}
@@ -977,6 +991,7 @@ function Platform() {
           <div className="mo-scope">
             <div className="pf-content">
               {nav.section === 'usuarios' && <UsuariosAdmin profesionales={opData.profesionales} />}
+              {nav.section === 'correos' && <CorreosAdmin />}
             </div>
           </div>
         )}

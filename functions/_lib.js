@@ -81,6 +81,24 @@ export function validarUsuarios(valor) {
   return null;
 }
 
+/* Plantillas de correo (Administración → Correos): solo ELIMINADOR. */
+export const CLAVE_PLANTILLAS = 'fmo-plantillas-v1';
+export function validarPlantillas(valor) {
+  let o;
+  try { o = JSON.parse(valor); } catch (e) { return 'no es JSON'; }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return 'formato inválido';
+  for (const [k, v] of Object.entries(o)) {
+    if (k === 'firma') { if (typeof v !== 'string' || v.length > 1000) return 'firma inválida'; continue; }
+    if (!['nueva', 'actualizada', 'retirada'].includes(k)) return 'plantilla desconocida: ' + k;
+    if (!v || typeof v !== 'object') return 'plantilla inválida: ' + k;
+    for (const [c, t] of Object.entries(v)) {
+      if (!['asunto', 'asuntoVarias', 'cuerpo'].includes(c)) return 'campo desconocido: ' + k + '.' + c;
+      if (typeof t !== 'string' || t.length > (c === 'cuerpo' ? 4000 : 200)) return 'texto inválido: ' + k + '.' + c;
+    }
+  }
+  return null;
+}
+
 /* Identidad verificada por Cloudflare Access. Sin token válido, todo se
    rechaza (salvo en desarrollo local con DEV_EMAIL). */
 export async function identidad(request, env) {
@@ -115,7 +133,7 @@ export function cambioPermitido(rol, clave, anterior, nuevo) {
   return null;
 }
 export const CLAVES_VALIDAS = ['fmo-tablero-v1', 'fmo-operativo-v1', 'fmo-objetivos-v1', 'fmo-cross-links-v1', 'fmo-aliados-v3',
-  'fmo-asistencia-edits-v1', 'fmo-asistencia-mapeo-v1', 'fmo-eventos-v1', 'fmo-metas-edits-v1', 'fmo-usuarios-v1'];
+  'fmo-asistencia-edits-v1', 'fmo-asistencia-mapeo-v1', 'fmo-eventos-v1', 'fmo-metas-edits-v1', 'fmo-usuarios-v1', 'fmo-plantillas-v1'];
 
 /* Límite de uso por persona en una ventana (tabla uso). */
 export async function dentroDelLimite(env, correo, tipo, porMinuto, porDia) {

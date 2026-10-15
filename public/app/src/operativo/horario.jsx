@@ -1,5 +1,7 @@
 // Weekly schedule grid for docentes — Lun-Sáb, navigable weeks, click-to-assign
-function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRecurring, onDeleteSeries, slotDefaults, readOnly }) {
+/* soloAgregar (perfil Profesional en Mis asignaciones): agrega actividades en
+   espacios libres y edita solo las suyas (porProf); lo asignado no se mueve. */
+function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRecurring, onDeleteSeries, slotDefaults, readOnly, soloAgregar }) {
   const { PROGRAM_META } = window;
   const [base, setBase] = React.useState(() => window.mondayOf(new Date()));
   const [editing, setEditing] = React.useState(null); // {slot} or {day,start} for new
@@ -11,16 +13,15 @@ function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRec
 
   // current week's slots: stored, else seeded from projects (first/current week)
   const stored = (horarios && horarios[prof.nombre] && horarios[prof.nombre][wk]) || null;
-  const slots = React.useMemo(() => {
-    if (stored) return stored;
-    // seed from synthesized schedule
-    const seed = window.buildWeekSchedule(prof, projects);
+  // Horario armado desde las asignaciones (para semanas sin horario guardado).
+  const semilla = (sufijo) => {
     const out = [];
-    seed.forEach((d, di) => d.slots.forEach((s, si) => {
-      out.push({ id: `seed-${di}-${si}`, day: di, start: s.start, end: s.end, programa: s.programa, label: s.institucion, municipio: s.municipio });
+    window.buildWeekSchedule(prof, projects).forEach((d, di) => d.slots.forEach((s, si) => {
+      out.push({ id: `seed-${di}-${si}${sufijo || ''}`, day: di, start: s.start, end: s.end, programa: s.programa, label: s.institucion, municipio: s.municipio });
     }));
     return out;
-  }, [stored, prof, projects, wk]);
+  };
+  const slots = React.useMemo(() => stored || semilla(), [stored, prof, projects, wk]);
 
   function commit(nextSlots) {
     onChange(prof.nombre, wk, nextSlots);
@@ -46,19 +47,25 @@ function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRec
         const k = window.weekKey(cursor);
         selDays.forEach(dy => {
           const isOrigin = (k === wk && dy === data.day);
-          instances.push({ wk: k, slot: { ...data, _new: undefined, day: dy, id: isOrigin ? baseId : baseId + '-' + (idc++), seriesId: (rep !== 'none' || multiDay) ? seriesId : undefined, repeat: rep, until: data.until } });
+          instances.push({ wk: k, slot: { ...data, _new: undefined, porProf: soloAgregar ? true : data.porProf, day: dy, id: isOrigin ? baseId : baseId + '-' + (idc++), seriesId: (rep !== 'none' || multiDay) ? seriesId : undefined, repeat: rep, until: data.until } });
         });
         if (rep === 'none') break;
         cursor.setDate(cursor.getDate() + stepDays);
         guard++;
       }
+      // Las semanas que aún no tienen horario guardado conservan lo asignado: si no,
+      // al guardar solo la actividad nueva desaparecían los bloques de las asignaciones.
+      const guardadas = (horarios && horarios[prof.nombre]) || {};
+      [...new Set(instances.map(x => x.wk))].filter(k => !guardadas[k]).forEach(k => {
+        semilla(k === wk ? '' : '-' + k).forEach(sl => instances.unshift({ wk: k, slot: sl }));
+      });
       onAddRecurring(prof.nombre, instances);
       if (onAssign) onAssign(prof.nombre, wk, { ...data, repeat: rep, until: data.until, occurrences: instances.length });
       setEditing(null);
       return;
     }
     let next = slots.filter(s => s.id !== data.id);
-    next.push({ ...data, _new: undefined, id: data.id || ('slot-' + Date.now()), day: selDays[0] });
+    next.push({ ...data, _new: undefined, porProf: soloAgregar ? true : data.porProf, id: data.id || ('slot-' + Date.now()), day: selDays[0] });
     commit(next);
     if (isNew && onAssign) onAssign(prof.nombre, wk, data);
     setEditing(null);
@@ -86,7 +93,7 @@ function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRec
         <button className="btn sm" onClick={() => { const b = new Date(base); b.setDate(b.getDate() + 7); setBase(b); }}>Semana siguiente ›</button>
         <button className="btn sm ghost" onClick={() => setBase(window.mondayOf(new Date()))}>Hoy</button>
         <div style={{ flex: 1 }}></div>
-        <span className="small muted">{readOnly ? 'Vista de consulta · la edición está reservada a Operaciones' : 'Clic en una franja para asignar'}</span>
+        <span className="small muted">{readOnly ? 'Vista de consulta · la edición está reservada a Operaciones' : soloAgregar ? 'Clic en un espacio libre para agregar una actividad · lo asignado lo programa Operaciones' : 'Clic en una franja para asignar'}</span>
       </div>
 
       <div className="wsch-grid" style={{ gridTemplateColumns: `52px repeat(6, 1fr)` }}>
@@ -111,11 +118,13 @@ function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRec
                 const col = meta ? meta.color : (actMeta ? actMeta.color : '#7b2cbf');
                 return (
                   <div key={d} className="wsch-cell" style={{ position: 'relative' }}>
-                    <div className="wsch-block" style={{ top: `calc(${topFrac} * 100% + 1px)`, bottom: 'auto', height: `calc(${span} * 100% + ${crossings}px - 2px)`, background: `color-mix(in srgb, ${col} 16%, transparent)`, borderLeft: `3px solid ${col}` }}
-                      onClick={(e) => { e.stopPropagation(); if (!readOnly) setEditing(slot); }}>
+                    <div className={"wsch-block" + (slot.porProf ? " wsch-propio" : "")} style={{ top: `calc(${topFrac} * 100% + 1px)`, bottom: 'auto', height: `calc(${span} * 100% + ${crossings}px - 2px)`, background: `color-mix(in srgb, ${col} 16%, transparent)`, borderLeft: `3px solid ${col}` }}
+                      title={slot.porProf ? 'Agregado por el profesional' : (soloAgregar ? 'Asignado por Operaciones' : undefined)}
+                      onClick={(e) => { e.stopPropagation(); if (!readOnly && (!soloAgregar || slot.porProf)) setEditing(slot); }}>
                       <div className="wsch-block-prog" style={{ color: col }}>{slot.programa || 'Actividad'}{slot.seriesId ? ' ↻' : ''}</div>
                       <div className="wsch-block-lbl">{slot.label}</div>
                       {slot.municipio && <div className="wsch-block-muni">{slot.municipio}</div>}
+                      {slot.porProf && <div className="wsch-block-propio">agregado por el profesional</div>}
                       <div className="wsch-block-time">{fmtHour(slot.start)}–{fmtHour(slot.end)}</div>
                     </div>
                   </div>
@@ -138,7 +147,8 @@ function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRec
           asignaciones={(projects || []).filter(p => p.persona === prof.nombre)}
           onSave={saveSlot}
           esNueva={!!editing._new}
-          onDelete={!editing._new && window.fmoPuedeEliminar && window.fmoPuedeEliminar() ? () => deleteSlot(editing.id) : null}
+          esActividad={!!soloAgregar}
+          onDelete={!editing._new && ((window.fmoPuedeEliminar && window.fmoPuedeEliminar()) || (soloAgregar && editing.porProf)) ? () => deleteSlot(editing.id) : null}
           onDeleteSeries={editing.seriesId && window.fmoPuedeEliminar && window.fmoPuedeEliminar() ? () => deleteSeries(editing.seriesId) : null}
           onClose={() => setEditing(null)}
         />
@@ -147,7 +157,7 @@ function WeeklySchedule({ prof, projects, horarios, onChange, onAssign, onAddRec
   );
 }
 
-function SlotModal({ slot, baseWeek, days, programas, actividades, munis, asignaciones, onSave, onDelete, onDeleteSeries, onClose, esNueva }) {
+function SlotModal({ slot, baseWeek, days, programas, actividades, munis, asignaciones, onSave, onDelete, onDeleteSeries, onClose, esNueva, esActividad }) {
   const [f, setF] = React.useState({ ...slot, days: slot.days || [slot.day] });
   const set = (k, v) => setF(p => ({ ...p, [k]: v }));
   const toggleDay = (i) => setF(p => {
@@ -165,7 +175,7 @@ function SlotModal({ slot, baseWeek, days, programas, actividades, munis, asigna
   const sel = f.days || [f.day];
   const repeats = (f.repeat && f.repeat !== 'none');
   return (
-    <Modal open={true} onClose={onClose} title={esNueva ? 'Nueva asignación' : 'Editar asignación'}>
+    <Modal open={true} onClose={onClose} title={esActividad ? (esNueva ? 'Nueva actividad' : 'Editar mi actividad') : (esNueva ? 'Nueva asignación' : 'Editar asignación')}>
       <div className="field" style={{ marginBottom: 10 }}><label>Día(s) de la semana</label>
         <div className="day-toggle">
           {daysShort.map((d, i) => (

@@ -90,22 +90,7 @@ function Asistencia({ data, role }) {
   /* Nivel de asistencia (solo clubes y bootcamps de Robótica, Nuevas
      Tecnologías y HSE): promedio de estudiantes de las 3 últimas semanas
      CERRADAS, sin contar semanas en 0 (receso o sin sesión). */
-  const NIVELES = [
-    { max: 17,  label: 'Crítico',       color: '#C0392B' },
-    { max: 20,  label: 'Regular',       color: '#E0852C' },
-    { max: 24,  label: 'Estable',       color: '#9DBF1E' },
-    { max: 25,  label: 'Positivo',      color: '#1F8A5B', incl: true },
-    { max: Infinity, label: 'Sobresaliente', color: '#7b2cbf' },
-  ];
-  const aplicaNivel = r => /^(rob[oó]tica|nuevas tecnolog[ií]as|hse|ingl[eé]s)$/i.test((r.programa || '').trim()) && /club|bootcamp/i.test((r.actividad || '') + ' ' + (r.actividad ? '' : (formalDe(r) || '')));
-  const nivelDe = (r) => {
-    if (!aplicaNivel(r)) return null;
-    const vals = [iCerr, iCerr - 1, iCerr - 2].filter(i => i >= 0).map(i => (r.series || [])[i] || 0).filter(v => v > 0);
-    if (!vals.length) return { label: 'Sin datos', color: '#9aa3ab', avg: null };
-    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-    const n = NIVELES.find(x => x.incl ? avg <= x.max : avg < x.max);
-    return { ...n, avg };
-  };
+  const nivelDe = (r) => window.asisNivelRenglon(r, iCerr, formalDe(r));
   /* Renglones que componen el elemento aislado: cada uno es una fila real de la
      parrilla (institución × actividad) con su serie del nivel activo. */
   const detalle = React.useMemo(() => {

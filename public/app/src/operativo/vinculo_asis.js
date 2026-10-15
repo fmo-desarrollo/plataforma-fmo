@@ -104,6 +104,26 @@
     cache = { projects, firma, res };
     return res;
   };
+  /* Nivel de asistencia (regla de CLAUDE.md): solo clubes y bootcamps de Robótica,
+     Nuevas Tecnologías, HSE e Inglés; promedio de estudiantes de las 3 últimas
+     semanas CERRADAS sin contar semanas en 0. Lo usan Asistencia y Mis asignaciones. */
+  window.FMO_NIVELES_ASIS = [
+    { max: 17,  label: 'Crítico',       color: '#C0392B' },
+    { max: 20,  label: 'Regular',       color: '#E0852C' },
+    { max: 24,  label: 'Estable',       color: '#9DBF1E' },
+    { max: 25,  label: 'Positivo',      color: '#1F8A5B', incl: true },
+    { max: Infinity, label: 'Sobresaliente', color: '#7b2cbf' },
+  ];
+  window.asisNivelRenglon = function (r, iCerr, formal) {
+    const aplica = /^(rob[oó]tica|nuevas tecnolog[ií]as|hse|ingl[eé]s)$/i.test((r.programa || '').trim())
+      && /club|bootcamp/i.test((r.actividad || '') + ' ' + (r.actividad ? '' : (formal || '')));
+    if (!aplica) return null;
+    const vals = [iCerr, iCerr - 1, iCerr - 2].filter(i => i >= 0).map(i => (r.series || [])[i] || 0).filter(x => x > 0);
+    if (!vals.length) return { label: 'Sin datos', color: '#9aa3ab', avg: null };
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const n = window.FMO_NIVELES_ASIS.find(x => x.incl ? avg <= x.max : avg < x.max);
+    return { ...n, avg };
+  };
   window.asisProfesionalesDe = function (r, i) {
     const V = window.asisVinculos();
     const id = window.asisRecordId ? window.asisRecordId(r, i) : String(i);
