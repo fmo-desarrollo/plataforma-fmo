@@ -10,12 +10,36 @@ window.metasEfectivas = function () {
 };
 
 function MetaDetalleEditor({ meta, onSave, onCancel }) {
-  const [d, setD] = React.useState({ detalle: meta.detalle || '', capacidades: meta.capacidades || '', hitos: (meta.hitos || []).map(h => ({ ...h })) });
+  // El avance se escribe a mano solo en las metas que no se calculan solas.
+  const manual = !meta.fuente || meta.fuente === 'manual';
+  const [d, setD] = React.useState({ indicador: meta.indicador || '', metaLabel: meta.metaLabel || '', meta: meta.meta || 0, unidad: meta.unidad || '',
+    responsable: meta.responsable || '', monitoreo: meta.monitoreo || '', valorActual: meta.valorActual || 0,
+    detalle: meta.detalle || '', capacidades: meta.capacidades || '', hitos: (meta.hitos || []).map(h => ({ ...h })) });
   const setH = (i, k, v) => setD(x => ({ ...x, hitos: x.hitos.map((h, j) => j === i ? { ...h, [k]: v } : h) }));
   const mover = (i, dir) => setD(x => { const h = [...x.hitos]; const j = i + dir; if (j < 0 || j >= h.length) return x; [h[i], h[j]] = [h[j], h[i]]; return { ...x, hitos: h }; });
-  const ok = d.hitos.every(h => h.label.trim());
+  const ok = d.hitos.every(h => h.label.trim()) && d.responsable.trim() && d.indicador.trim() && Number(d.meta) > 0;
+  const personas = (window.FMO_USUARIOS || []).filter(u => u.activo !== false).map(u => u.nombre).filter(Boolean).sort((a, b) => a.localeCompare(b, 'es'));
   return (
     <div className="meta-edit">
+      <datalist id="meta-personas">{personas.map(n => <option key={n} value={n} />)}</datalist>
+      <label className="meta-edit-f"><span className="meta-detail-lbl">Indicador</span>
+        <input value={d.indicador} placeholder="Nombre de la meta" onChange={e => setD(x => ({ ...x, indicador: e.target.value }))} /></label>
+      <label className="meta-edit-f"><span className="meta-detail-lbl">Meta (como se lee en la tarjeta)</span>
+        <input value={d.metaLabel} placeholder="Ej.: 13 o más podios en competencias de robótica" onChange={e => setD(x => ({ ...x, metaLabel: e.target.value }))} /></label>
+      <div className="meta-edit-fila">
+        <label className="meta-edit-f"><span className="meta-detail-lbl">Valor meta (número)</span>
+          <input type="number" min="1" value={d.meta} onChange={e => setD(x => ({ ...x, meta: e.target.value }))} /></label>
+        <label className="meta-edit-f"><span className="meta-detail-lbl">Unidad</span>
+          <input value={d.unidad} placeholder="Ej.: podios, pesos, municipios" onChange={e => setD(x => ({ ...x, unidad: e.target.value }))} /></label>
+      </div>
+      <div className="meta-edit-fila">
+        <label className="meta-edit-f"><span className="meta-detail-lbl">Responsable</span>
+          <input list="meta-personas" value={d.responsable} placeholder="Persona o área" onChange={e => setD(x => ({ ...x, responsable: e.target.value }))} /></label>
+        <label className="meta-edit-f"><span className="meta-detail-lbl">Monitoreo</span>
+          <input list="meta-personas" value={d.monitoreo} placeholder="Persona o área" onChange={e => setD(x => ({ ...x, monitoreo: e.target.value }))} /></label>
+        {manual && <label className="meta-edit-f"><span className="meta-detail-lbl">Avance actual ({meta.unidad})</span>
+          <input type="number" min="0" value={d.valorActual} onChange={e => setD(x => ({ ...x, valorActual: e.target.value }))} /></label>}
+      </div>
       <label className="meta-edit-f"><span className="meta-detail-lbl">Detalle</span>
         <textarea rows={2} value={d.detalle} onChange={e => setD(x => ({ ...x, detalle: e.target.value }))} /></label>
       <label className="meta-edit-f"><span className="meta-detail-lbl">Capacidades</span>
@@ -36,14 +60,20 @@ function MetaDetalleEditor({ meta, onSave, onCancel }) {
       </div>
       <div className="meta-edit-foot">
         <button className="btn sm" onClick={onCancel}>Cancelar</button>
-        <button className="btn sm primary" disabled={!ok} onClick={() => onSave({ ...d, hitos: d.hitos.map(h => ({ ...h, label: h.label.trim() })) })}>Guardar</button>
+        <button className="btn sm primary" disabled={!ok} onClick={() => {
+          const out = { ...d, indicador: d.indicador.trim(), metaLabel: d.metaLabel.trim(), meta: Number(d.meta) || 1, unidad: d.unidad.trim(), responsable: d.responsable.trim(), monitoreo: d.monitoreo.trim(), hitos: d.hitos.map(h => ({ ...h, label: h.label.trim() })) };
+          if (manual) out.valorActual = Number(d.valorActual) || 0; else delete out.valorActual;
+          onSave(out);
+        }}>Guardar</button>
       </div>
     </div>
   );
 }
 
 function MetasView({ role }) {
-  const puedeEditar = role === 'admin';
+  const puedeEditar = role === 'admin'; // registro de eventos
+  // Editar la meta misma: solo la cuenta principal (FMO_ELIMINADOR); el servidor lo exige igual.
+  const puedeEditarMetas = puedeEditar && !!(window.fmoPuedeEliminar && window.fmoPuedeEliminar());
   const [edits, setEdits] = React.useState(metasCargarEdits);
   const [editId, setEditId] = React.useState(null);
   const metas = React.useMemo(() => (window.METAS_2026 || []).map(m => edits[m.id] ? { ...m, ...edits[m.id] } : m), [edits]);
@@ -170,13 +200,13 @@ function MetasView({ role }) {
               {selId === m.id && (
                 <div className="meta-detail" onClick={e => e.stopPropagation()}>
                   {editId === m.id ? <MetaDetalleEditor meta={m} onSave={c => guardarMeta(m.id, c)} onCancel={() => setEditId(null)} /> : <>
-                  {puedeEditar && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
-                    <button className="btn sm" onClick={() => setEditId(m.id)}><Icon name="pencil" size={12} /> Editar detalle, capacidades e hitos</button></div>}
+                  {puedeEditarMetas && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
+                    <button className="btn sm" onClick={() => setEditId(m.id)}><Icon name="pencil" size={12} /> Editar meta</button></div>}
                   {m.detalle && <div className="meta-detail-row"><span className="meta-detail-lbl">Detalle</span><span>{m.detalle}</span></div>}
-                  <div className="meta-detail-row"><span className="meta-detail-lbl">Capacidades</span><span>{m.capacidades}</span></div>
-                  <div className="meta-detail-lbl" style={{ marginTop: 10, marginBottom: 6 }}>Hitos</div>
+                  {m.capacidades && <div className="meta-detail-row"><span className="meta-detail-lbl">Capacidades</span><span>{m.capacidades}</span></div>}
+                  {(m.hitos || []).length > 0 && <div className="meta-detail-lbl" style={{ marginTop: 10, marginBottom: 6 }}>Hitos</div>}
                   <div className="meta-hitos">
-                    {m.hitos.map((h, i) => (
+                    {(m.hitos || []).map((h, i) => (
                       <div key={i} className={`meta-hito ${h.done ? 'done' : ''}`}>
                         <span className="meta-hito-dot">{h.done ? <Icon name="check" size={10} /> : ''}</span>
                         <span className="meta-hito-lbl">{h.label}</span>
@@ -212,6 +242,7 @@ METAS_EDIT_STYLE.textContent = `.meta-edit{display:flex;flex-direction:column;ga
 .meta-edit-hitos{display:flex;flex-direction:column;gap:6px}
 .meta-edit-hito{display:grid;grid-template-columns:auto minmax(0,1fr) 140px auto auto auto;gap:6px;align-items:center}
 .meta-edit-hito .icon-btn:disabled{opacity:.3}
+.meta-edit-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .meta-edit-foot{display:flex;justify-content:flex-end;gap:8px}
 @media (max-width:640px){.meta-edit-hito{grid-template-columns:auto minmax(0,1fr) auto}.meta-edit-hito input[type=date]{grid-column:2}}`;
 document.head.appendChild(METAS_EDIT_STYLE);

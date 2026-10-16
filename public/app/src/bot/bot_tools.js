@@ -601,7 +601,7 @@ function botConsultarMetas(input) {
   });
   if (input.nombre) arr = arr.filter(m => _botIncludes(m.indicador, input.nombre) || _botIncludes(m.detalle, input.nombre));
   arr.sort((a, b) => (a.pct_cumplimiento ?? 999) - (b.pct_cumplimiento ?? 999));
-  const limite = Math.min(input.limite || 12, 40);
+  const limite = Math.min(input.limite || 20, 40);
   return JSON.stringify(_botPaginar(arr, limite, 'metas'));
 }
 

@@ -1,7 +1,7 @@
 // PUT /api/datos/:clave — guarda una clave si la versión base coincide
 // (evita pisar lo que otra persona guardó entre tanto). Cada versión queda en
 // el historial para poder restaurar.
-import { json, identidad, ESCRITURA, CLAVES_VALIDAS, CLAVE_USUARIOS, ELIMINADOR, validarUsuarios, cambioPermitido, CLAVE_PLANTILLAS, validarPlantillas } from '../../_lib.js';
+import { json, identidad, ESCRITURA, CLAVES_VALIDAS, CLAVE_USUARIOS, ELIMINADOR, validarUsuarios, cambioPermitido, CLAVE_PLANTILLAS, validarPlantillas, CLAVE_METAS } from '../../_lib.js';
 
 export async function onRequestPut({ request, env, params }) {
   const yo = await identidad(request, env);
@@ -25,6 +25,7 @@ export async function onRequestPut({ request, env, params }) {
     const problema = validarPlantillas(valor);
     if (problema) return json({ error: problema }, 400);
   }
+  if (clave === CLAVE_METAS && yo.correo !== ELIMINADOR) return json({ error: 'sin permiso de edición' }, 403);
   if (yo.rol === 'coord') {
     const previo = await env.DB.prepare('SELECT valor FROM datos WHERE clave = ?1').bind(clave).first();
     const problema = cambioPermitido(yo.rol, clave, previo && previo.valor, valor);

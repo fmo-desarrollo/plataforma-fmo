@@ -83,6 +83,8 @@ export function validarUsuarios(valor) {
 
 /* Plantillas de correo (Administración → Correos): solo ELIMINADOR. */
 export const CLAVE_PLANTILLAS = 'fmo-plantillas-v1';
+// Ediciones de Metas 2026 (indicador, valor, responsables…): solo ELIMINADOR.
+export const CLAVE_METAS = 'fmo-metas-edits-v1';
 export function validarPlantillas(valor) {
   let o;
   try { o = JSON.parse(valor); } catch (e) { return 'no es JSON'; }
