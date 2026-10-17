@@ -32,6 +32,15 @@ window.recursosMovilizados = function () {
   const P = (live && live.length ? live : window.PROYECTOS_2026) || [];
   return P.reduce((s, p) => s + (Number(p.monto) || 0), 0);
 };
+/* Meta de ingresos ← hoja Ingresos 2026 (data_ingresos.js). Misma base que el
+   presupuesto de la Junta (incluye excedentes 2025):
+   cierre   = «Estimado cierre 2026» (MO + operacionales + no operacionales)
+   recibido = ejecutado a la fecha + excedentes 2025. */
+window.ingresosParaMeta = function () {
+  const D = window.INGRESOS_2026; if (!D) return null;
+  const C = D.comp, T = D.totales, tot = k => C.mo[k] + C.oper[k] + C.noOper[k];
+  return { cierre: tot('estimado'), recibido: T.ejecutado + T.excedentes2025, junta: tot('junta'), corte: D.corte };
+};
 window.fmtMillones = function (v) {
   const m = (Number(v) || 0) / 1e6;
   return '$' + m.toLocaleString('es-CO', { maximumFractionDigits: m >= 100 ? 0 : 1 }) + ' M';
@@ -250,7 +259,7 @@ window.METAS_2026 = [
     id: 'recursos',
     indicador: 'Recursos totales a invertir',
     metaLabel: '$2.991.308.502 a invertir',
-    meta: 2991308502, unidad: 'pesos', valorActual: 0, fuente: 'manual',
+    meta: 2991308502, unidad: 'pesos', valorActual: 0, fuente: 'auto-ingresos', // ← hoja Ingresos 2026
     detalle: '',
     responsable: 'Por definir', monitoreo: 'Por definir', capacidades: '', hitos: [],
   },

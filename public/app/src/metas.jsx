@@ -126,6 +126,7 @@ function MetasView({ role }) {
     if (m.fuente === 'auto-cobertura') return coberturaMax();
     if (m.fuente === 'auto-eventos-externos') return window.eventosCount ? window.eventosCount('externo') : (m.valorActual || 0);
     if (m.fuente === 'auto-eventos-propios') return window.eventosCount ? window.eventosCount('propio') : (m.valorActual || 0);
+    if (m.fuente === 'auto-ingresos') { const I = window.ingresosParaMeta && window.ingresosParaMeta(); return I ? I.cierre : (m.valorActual || 0); }
     return m.valorActual || 0;
   }
   // Porcentaje exacto (puede pasar de 100 %). El avance global sí topa cada
@@ -189,8 +190,13 @@ function MetasView({ role }) {
               <ProgressBar value={p} color={st === 'completed' ? undefined : st === 'risk' ? 'risk' : st === 'warn' ? 'warn' : 'purple'} height={7} />
               <div className="meta-nums">
                 <span><strong>{cur.toLocaleString('es-CO')}</strong> / {m.meta.toLocaleString('es-CO')} {m.unidad}</span>
-                {auto && <span className="meta-auto" title="Se alimenta automáticamente de los datos operativos"><Icon name="link" size={10} /> automático</span>}
+                {auto && <span className="meta-auto" title={m.fuente === 'auto-ingresos' ? 'Se alimenta de la hoja Ingresos 2026 (estimado al cierre)' : 'Se alimenta automáticamente de los datos operativos'}><Icon name="link" size={10} /> automático</span>}
               </div>
+              {m.fuente === 'auto-ingresos' && (() => {
+                const I = window.ingresosParaMeta && window.ingresosParaMeta(); if (!I) return null;
+                const fecha = new Date(I.corte + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+                return <div className="meta-ing">Estimado al cierre según la hoja de Ingresos (corte {fecha}) · Recibido a la fecha: <b>{window.fmtMillones(I.recibido)}</b> ({Math.round(I.recibido / m.meta * 100)} %)</div>;
+              })()}
               <div className="meta-meta-row">
                 <span className="meta-chip"><Icon name="user" size={11} /> {m.responsable}</span>
                 <span className="meta-chip subtle-chip"><Icon name="target2" size={11} /> Monitoreo: {m.monitoreo}</span>
@@ -242,6 +248,7 @@ METAS_EDIT_STYLE.textContent = `.meta-edit{display:flex;flex-direction:column;ga
 .meta-edit-hitos{display:flex;flex-direction:column;gap:6px}
 .meta-edit-hito{display:grid;grid-template-columns:auto minmax(0,1fr) 140px auto auto auto;gap:6px;align-items:center}
 .meta-edit-hito .icon-btn:disabled{opacity:.3}
+.meta-ing{font-size:11.5px;color:var(--ink-3);margin-top:-2px}
 .meta-edit-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .meta-edit-foot{display:flex;justify-content:flex-end;gap:8px}
 @media (max-width:640px){.meta-edit-hito{grid-template-columns:auto minmax(0,1fr) auto}.meta-edit-hito input[type=date]{grid-column:2}}`;

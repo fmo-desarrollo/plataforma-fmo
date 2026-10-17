@@ -582,6 +582,8 @@ function _botCurrentFor(m) {
   // valorActual congelado del archivo en vez del conteo real.
   if (m.fuente === 'auto-eventos-externos') return window.eventosCount ? window.eventosCount('externo') : (m.valorActual || 0);
   if (m.fuente === 'auto-eventos-propios') return window.eventosCount ? window.eventosCount('propio') : (m.valorActual || 0);
+  // Meta de ingresos: estimado al cierre de la hoja Ingresos 2026.
+  if (m.fuente === 'auto-ingresos') { const I = window.ingresosParaMeta && window.ingresosParaMeta(); return I ? I.cierre : (m.valorActual || 0); }
   return m.valorActual || 0;
 }
 
