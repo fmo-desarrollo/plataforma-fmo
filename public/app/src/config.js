@@ -2,7 +2,7 @@
    dist/src/config.js. Ajustar urlPlataforma y juntaCorreos antes de publicar. */
 window.FMO_CONFIG = {
   entorno: 'produccion',
-  version: '202610201815',
+  version: '202610201924',
   urlPlataforma: 'https://visorth.org/app/',
   botEndpoint: '/api/bot',
   correoEndpoint: '/api/correo',

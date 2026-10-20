@@ -85,6 +85,19 @@ export function validarUsuarios(valor) {
 export const CLAVE_PLANTILLAS = 'fmo-plantillas-v1';
 // Ediciones de Metas 2026 (indicador, valor, responsables…): solo ELIMINADOR.
 export const CLAVE_METAS = 'fmo-metas-edits-v1';
+
+/* Lectura por perfil (20-10-2026). Cada perfil recibe solo lo que puede ver:
+   - Claves de D1 que GET /api/datos no entrega a ciertos perfiles.
+   - Archivos de /app/src/ con datos que solo algunos perfiles ven; a los demás
+     _middleware.js les entrega una versión vacía.
+   Inicio y los dashboards (Junta, Profesionales) necesitan el resto completo. */
+export const CLAVES_OCULTAS = {
+  junta: ['fmo-plantillas-v1'],
+  prof: ['fmo-plantillas-v1'],
+};
+export const ARCHIVOS_RESTRINGIDOS = {
+  '/app/src/data_ingresos.js': { perfiles: ['admin', 'direccion', 'coord'], vacio: 'window.INGRESOS_2026 = null;\n' },
+};
 export function validarPlantillas(valor) {
   let o;
   try { o = JSON.parse(valor); } catch (e) { return 'no es JSON'; }
