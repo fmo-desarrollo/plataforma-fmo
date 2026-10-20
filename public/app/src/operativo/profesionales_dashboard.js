@@ -161,6 +161,7 @@ function ProfesionalesDashboard({
     }
   } : {}), /*#__PURE__*/React.createElement(MOAvatar, {
     name: x.p.nombre,
+    programa: window.fmoProgramaPrincipal(x.p, data.projects),
     size: 28
   }), /*#__PURE__*/React.createElement("div", {
     style: {

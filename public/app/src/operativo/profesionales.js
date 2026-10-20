@@ -344,6 +344,7 @@ function Profesionales({
       onClick: () => setExpanded(expanded === p.nombre ? null : p.nombre)
     }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(MOAvatar, {
       name: p.nombre,
+      programa: window.fmoProgramaPrincipal(p, data.projects),
       size: 26
     })), /*#__PURE__*/React.createElement("td", {
       className: "name"

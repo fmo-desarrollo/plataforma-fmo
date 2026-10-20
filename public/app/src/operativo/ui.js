@@ -327,16 +327,40 @@ function Modal({
     onClick: onClose
   }, /*#__PURE__*/React.createElement(MOIcon.x, null))), children));
 }
+
+/* Programa principal de un profesional: de los programas de su ficha, aquel en
+   el que tiene más asignaciones (no cerradas); en empate o sin asignaciones,
+   el orden de la ficha. Ficha sin programas → null. */
+window.fmoProgramaPrincipal = function (p, projects) {
+  const progs = p && p.programas || [];
+  if (!progs.length) return null;
+  const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const cuenta = {};
+  (projects || []).forEach(a => {
+    if (a.estado === 'Cerrado' || !progs.includes(a.programa)) return;
+    if (String(a.persona || '').split(/\s+y\s+|\s+-\s+|,|\//i).some(x => nk(x) === nk(p.nombre))) cuenta[a.programa] = (cuenta[a.programa] || 0) + 1;
+  });
+  return progs.reduce((mejor, pr) => (cuenta[pr] || 0) > (cuenta[mejor] || 0) ? pr : mejor, progs[0]);
+};
+
+/* Iniciales en círculo. Color (20-10-2026) = el de su programa principal;
+   sin programa, verde institucional. `programa` se puede pasar directo; si no,
+   se busca a la persona en los profesionales. */
 function MOAvatar({
   name,
   size = 24,
-  color
+  color,
+  programa
 }) {
   const initials = (name || '').split(' ').filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase();
-  // Stable color from name
-  const hash = [...(name || 'x')].reduce((a, c) => a + c.charCodeAt(0), 0);
-  const colors = ['#E0321C', '#0A3C63', '#2CACD0', '#7b2cbf', '#F4C400', '#abd037'];
-  const bg = color || colors[hash % colors.length];
+  let prog = programa;
+  if (prog === undefined) {
+    const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+    const D = window.__FMO_OPDATA || {};
+    const f = (D.profesionales || []).find(x => nk(x.nombre) === nk(name));
+    prog = f ? window.fmoProgramaPrincipal(f, D.projects) : null;
+  }
+  const bg = color || ((window.PROGRAM_META || {})[prog] || {}).color || (window.FMO_BRAND || {}).verde || '#abd037';
   return /*#__PURE__*/React.createElement("span", {
     style: {
       width: size,
