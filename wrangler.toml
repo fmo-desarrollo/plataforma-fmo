@@ -14,7 +14,8 @@ BOT_MODELO = "claude-sonnet-5-5"
 BOT_POR_MINUTO = "20"
 BOT_POR_DIA = "400"
 CORREO_REMITENTE = "Plataforma FMO <plataforma@visorth.org>"
-JUNTA_CORREOS = ""
+# Junta Directiva (igual a juntaCorreos de config.produccion.js). msrdaneil@: prueba de Daniel.
+JUNTA_CORREOS = "monica.t.restrepo@gmail.com,susangreichle@gmail.com,crestrepo.mintegral@gmail.com,santiago@santiagocockrada.co,gomez.g.esteban@gmail.com,marlonvargas177@gmail.com,jarteaga@arteaga-latam.com,orth.russert@gmail.com,msrdaneil@gmail.com"
 DOMINIO = "visorth.org"
 # De Zero Trust (paso 5): nombre del equipo y Application Audience (AUD) Tag.
 ACCESS_EQUIPO = "fundaorth.cloudflareaccess.com"
