@@ -1,36 +1,17 @@
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 /* Dashboard de profesionales — pestaña de Profesionales.
    Carga: la misma estimación que usaba el Dashboard general (horas base del
    rol + 0,4 h por asignación, tope legal de 42 h). Nivel de asistencia:
    promedio de estudiantes por grupo en las 3 últimas semanas cerradas (sin
    contar semanas en 0), sobre los renglones de asistencia vinculados a sus
    asignaciones; mismas franjas que la columna "Nivel de asistencia". */
-const PD_NIVELES = [{
-  max: 17,
-  label: 'Crítico',
-  color: '#C0392B'
-}, {
-  max: 20,
-  label: 'Regular',
-  color: '#E0852C'
-}, {
-  max: 24,
-  label: 'Estable',
-  color: '#9DBF1E'
-}, {
-  max: 25,
-  label: 'Positivo',
-  color: '#1F8A5B',
-  incl: true
-}, {
-  max: Infinity,
-  label: 'Sobresaliente',
-  color: '#7b2cbf'
-}];
-const pdNivel = avg => PD_NIVELES.find(x => x.incl ? avg <= x.max : avg < x.max);
+// Misma tabla de niveles que Asistencia (vinculo_asis.js → FMO_NIVELES_ASIS).
+const pdNivel = avg => window.asisNivelDe(avg);
 function ProfesionalesDashboard({
   data,
   equipo,
-  programa
+  programa,
+  onVerCalendario
 }) {
   const JORNADA = window.JORNADA_SEMANAL || 42;
   const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -162,10 +143,22 @@ function ProfesionalesDashboard({
       letterSpacing: 0
     }
   }, " ", s));
-  const fila = (x, der) => /*#__PURE__*/React.createElement("div", {
+  // abrir: clic en la fila → su calendario en «Profesionales monitoreados».
+  const fila = (x, der, abrir) => /*#__PURE__*/React.createElement("div", _extends({
     key: x.p.nombre,
-    className: "pd-row"
-  }, /*#__PURE__*/React.createElement(MOAvatar, {
+    className: 'pd-row' + (abrir ? ' pd-click' : '')
+  }, abrir ? {
+    role: 'button',
+    tabIndex: 0,
+    title: 'Ver el calendario de ' + x.p.nombre,
+    onClick: () => abrir(x.p.nombre),
+    onKeyDown: e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        abrir(x.p.nombre);
+      }
+    }
+  } : {}), /*#__PURE__*/React.createElement(MOAvatar, {
     name: x.p.nombre,
     size: 28
   }), /*#__PURE__*/React.createElement("div", {
@@ -260,7 +253,7 @@ function ProfesionalesDashboard({
     style: {
       marginTop: 8
     }
-  }, "Cr\xEDtico < 17 \xB7 Regular 17\u201320 \xB7 Estable 20\u201324 \xB7 Positivo 24\u201325 \xB7 Sobresaliente > 25. Solo clubes y bootcamps de Rob\xF3tica, Nuevas Tecnolog\xEDas y HSE.")), /*#__PURE__*/React.createElement("div", {
+  }, window.FMO_NIVELES_TEXTO, ". Solo clubes y bootcamps de Rob\xF3tica, Nuevas Tecnolog\xEDas y HSE.")), /*#__PURE__*/React.createElement("div", {
     className: "card"
   }, cabecera('Profesionales por carga', `· tope ${JORNADA} h (Ley 2101)`), /*#__PURE__*/React.createElement("div", {
     className: "pd-list"
@@ -276,7 +269,12 @@ function ProfesionalesDashboard({
     className: "pd-mini"
   }, "horario por confirmar"), !x.exceso && !x.carga_.estimada && /*#__PURE__*/React.createElement("div", {
     className: "pd-mini"
-  }, x.activas, " ", x.activas === 1 ? 'asignación activa' : 'asignaciones activas'))))), /*#__PURE__*/React.createElement("div", {
+  }, x.activas, " ", x.activas === 1 ? 'asignación activa' : 'asignaciones activas')), onVerCalendario))), onVerCalendario && /*#__PURE__*/React.createElement("div", {
+    className: "small muted",
+    style: {
+      marginTop: 6
+    }
+  }, "Clic en un profesional para ver su calendario."), /*#__PURE__*/React.createElement("div", {
     className: "small muted",
     style: {
       marginTop: 8

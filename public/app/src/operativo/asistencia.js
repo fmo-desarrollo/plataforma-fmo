@@ -460,7 +460,7 @@ function Asistencia({
     className: "att-fija c4"
   }, "Profesional asignado"), focused && /*#__PURE__*/React.createElement("th", {
     className: "att-fija c5 ultima",
-    title: 'Promedio de estudiantes de las 3 últimas semanas cerradas (' + labels.slice(Math.max(0, iCerr - 2), iCerr + 1).join(', ') + '). Solo clubes y bootcamps de Robótica, Nuevas Tecnologías y HSE. Crítico < 17 · Regular 17–20 · Estable 20–24 · Positivo 24–25 · Sobresaliente > 25'
+    title: 'Promedio de estudiantes de las 3 últimas semanas cerradas (' + labels.slice(Math.max(0, iCerr - 2), iCerr + 1).join(', ') + '). Solo clubes y bootcamps de Robótica, Nuevas Tecnologías y HSE. ' + window.FMO_NIVELES_TEXTO
   }, "Nivel de asistencia"), focused && hayTL && /*#__PURE__*/React.createElement("th", {
     className: "num",
     style: {

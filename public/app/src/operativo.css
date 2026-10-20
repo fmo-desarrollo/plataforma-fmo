@@ -943,6 +943,9 @@
 .mo-scope .pd-list{display:flex;flex-direction:column}
 .mo-scope .pd-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
 .mo-scope .pd-row:last-child{border-bottom:0}
+.mo-scope tr.prof-row[data-prof]{scroll-margin-top:84px} /* al abrir desde el dashboard, que no lo tape la barra superior */
+.mo-scope .pd-row.pd-click{cursor:pointer;border-radius:8px;margin:0 -6px;padding-left:6px;padding-right:6px}
+.mo-scope .pd-row.pd-click:hover,.mo-scope .pd-row.pd-click:focus-visible{background:color-mix(in srgb,var(--purple) 7%,transparent);outline:none}
 .mo-scope .pd-name{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mo-scope .pd-sub{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:10.5px;color:var(--ink-3);min-width:0}
 .mo-scope .pd-sub span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -983,7 +986,7 @@
 .mo-scope .att-table .att-fija.c2 { left: 220px; width: 130px; min-width: 130px; max-width: 130px; }
 .mo-scope .att-table .att-fija.c3 { left: 350px; width: 105px; min-width: 105px; max-width: 105px; }
 .mo-scope .att-table .att-fija.c4 { left: 455px; width: 150px; min-width: 150px; max-width: 150px; overflow-wrap: anywhere; }
-.mo-scope .att-table .att-fija.c5 { left: 605px; width: 172px; min-width: 172px; max-width: 172px; } /* cabe «Sobresaliente 392,0» */
+.mo-scope .att-table .att-fija.c5 { left: 605px; width: 172px; min-width: 172px; max-width: 172px; } /* cabe «Excelente 392,0» (antes «Sobresaliente», más largo) */
 .mo-scope .att-table .att-fija.ultima { box-shadow: 8px 0 10px -8px rgba(20, 0, 50, .28); }
 @media (max-width: 900px) {
   .mo-scope .att-table .att-fija.c2, .mo-scope .att-table .att-fija.c3,

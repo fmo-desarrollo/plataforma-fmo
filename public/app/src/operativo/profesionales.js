@@ -76,6 +76,27 @@ function Profesionales({
   }
   const [filter, setFilter] = React.useState('');
   const [tab, setTab] = React.useState('dashboard'); // 'dashboard' | 'docentes'
+  // Desde el dashboard («Profesionales por carga»): abre su calendario en la
+  // pestaña de monitoreados y lo trae a la vista.
+  const [irA, setIrA] = React.useState(null);
+  const verCalendario = nombre => {
+    setFilter('');
+    setTab('docentes');
+    setExpanded(nombre);
+    setIrA(nombre);
+  };
+  React.useEffect(() => {
+    if (!irA || tab !== 'docentes') return;
+    // Espera a que el calendario se dibuje: si no, el desplazamiento queda corto.
+    const t = setTimeout(() => {
+      const fila = [...document.querySelectorAll('tr.prof-row[data-prof]')].find(el => el.getAttribute('data-prof') === irA);
+      if (fila) fila.scrollIntoView({
+        block: 'start'
+      });
+      setIrA(null);
+    }, 120);
+    return () => clearTimeout(t);
+  }, [irA, tab]);
   const {
     HOUR_CATS,
     PROGRAM_META
@@ -266,7 +287,8 @@ function Profesionales({
   })), tab === 'dashboard' ? /*#__PURE__*/React.createElement(ProfesionalesDashboard, {
     data: data,
     equipo: docentesF,
-    programa: progFiltro
+    programa: progFiltro,
+    onVerCalendario: verCalendario
   }) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "filter-bar"
   }, /*#__PURE__*/React.createElement("input", {
@@ -314,6 +336,7 @@ function Profesionales({
       key: p.nombre
     }, /*#__PURE__*/React.createElement("tr", {
       className: "prof-row",
+      "data-prof": p.nombre,
       onClick: () => setExpanded(expanded === p.nombre ? null : p.nombre)
     }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(MOAvatar, {
       name: p.nombre,
