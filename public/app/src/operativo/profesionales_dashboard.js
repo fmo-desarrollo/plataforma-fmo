@@ -11,7 +11,8 @@ function ProfesionalesDashboard({
   data,
   equipo,
   programa,
-  onVerCalendario
+  onVerCalendario,
+  onVerAsistencia
 }) {
   const JORNADA = window.JORNADA_SEMANAL || 42;
   const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -143,14 +144,14 @@ function ProfesionalesDashboard({
       letterSpacing: 0
     }
   }, " ", s));
-  // abrir: clic en la fila → su calendario en «Profesionales monitoreados».
-  const fila = (x, der, abrir) => /*#__PURE__*/React.createElement("div", _extends({
+  // abrir: clic en la fila → su calendario (carga) o su asistencia (niveles).
+  const fila = (x, der, abrir, titulo) => /*#__PURE__*/React.createElement("div", _extends({
     key: x.p.nombre,
     className: 'pd-row' + (abrir ? ' pd-click' : '')
   }, abrir ? {
     role: 'button',
     tabIndex: 0,
-    title: 'Ver el calendario de ' + x.p.nombre,
+    title: (titulo || 'Ver el calendario de ') + x.p.nombre,
     onClick: () => abrir(x.p.nombre),
     onKeyDown: e => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -245,7 +246,7 @@ function ProfesionalesDashboard({
       }
     }, n.label, /*#__PURE__*/React.createElement("b", null, f1(x.nivelAvg))), /*#__PURE__*/React.createElement("div", {
       className: "pd-mini"
-    }, x.grupos, " ", x.grupos === 1 ? 'grupo' : 'grupos')));
+    }, x.grupos, " ", x.grupos === 1 ? 'grupo' : 'grupos')), onVerAsistencia, 'Ver la asistencia de los grupos de ');
   })) : /*#__PURE__*/React.createElement("div", {
     className: "empty"
   }, "Sin asistencia vinculada en las \xFAltimas semanas."), conNivel.length > 0 && /*#__PURE__*/React.createElement("div", {
@@ -253,7 +254,7 @@ function ProfesionalesDashboard({
     style: {
       marginTop: 8
     }
-  }, window.FMO_NIVELES_TEXTO, ". Solo clubes y bootcamps de Rob\xF3tica, Nuevas Tecnolog\xEDas y HSE.")), /*#__PURE__*/React.createElement("div", {
+  }, window.FMO_NIVELES_TEXTO, ". Solo clubes y bootcamps de Rob\xF3tica, Nuevas Tecnolog\xEDas y HSE.", onVerAsistencia ? ' Clic en un profesional para ver la asistencia de sus grupos.' : '')), /*#__PURE__*/React.createElement("div", {
     className: "card"
   }, cabecera('Profesionales por carga', `· tope ${JORNADA} h (Ley 2101)`), /*#__PURE__*/React.createElement("div", {
     className: "pd-list"

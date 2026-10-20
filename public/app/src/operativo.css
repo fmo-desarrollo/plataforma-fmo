@@ -916,6 +916,7 @@
 .mo-scope .att-filtro{font-size:10.5px;color:var(--ink-3);font-weight:500;margin-left:6px}
 /* Barra de filtros activos de Asistencia (nivel × modalidad × programa) */
 .mo-scope .asis-filtros{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.mo-scope .asis-filtros .asis-prof{height:28px;max-width:240px;font-size:12px;padding:2px 8px}
 .mo-scope .asis-filtros-lbl{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .mo-scope .asis-filtros-vacio{font-size:11.5px;color:var(--ink-3)}
 .mo-scope .asis-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);background:var(--bg-elev);color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer}

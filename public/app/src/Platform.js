@@ -1462,10 +1462,13 @@ function Platform() {
       estadoData
     };
   }, [opData]);
-  function go(module, section) {
+
+  // extra: datos para la sección de destino (p. ej. { profesional } para filtrar Asistencia).
+  function go(module, section, extra) {
     setNav({
       module,
-      section
+      section,
+      ...(extra || {})
     });
   }
   function updateInitiative(updated) {
@@ -1642,12 +1645,15 @@ function Platform() {
     focusMuni: moFocus,
     clearFocus: () => setMoFocus(null)
   }), nav.section === 'asistencia' && /*#__PURE__*/React.createElement(Asistencia, {
+    key: nav.profesional || '',
     data: fullData,
-    role: role
+    role: role,
+    profesionalInicial: nav.profesional || null
   }), nav.section === 'profesionales' && /*#__PURE__*/React.createElement(Profesionales, {
     data: fullData,
     setData: setOpData,
-    role: role
+    role: role,
+    onGo: go
   }), nav.section === 'reporte' && /*#__PURE__*/React.createElement(Reporte, {
     data: fullData,
     setData: setOpData,

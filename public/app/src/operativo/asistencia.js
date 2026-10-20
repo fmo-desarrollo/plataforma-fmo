@@ -2,9 +2,13 @@
 // Los cuatro bloques (agregado, nivel, modalidad, desagregado) comparten UN solo
 // juego de filtros: nivel × modalidad × programa/proyecto. Cualquier selección
 // —hecha desde la leyenda de cualquier gráfico— filtra toda la página.
+// Filtro por profesional (20-10-2026): renglones vinculados a sus asignaciones
+// (asisProfesionalesDe). profesionalInicial llega desde Profesionales → «Mejores
+// niveles de asistencia».
 function Asistencia({
   data,
-  role
+  role,
+  profesionalInicial
 }) {
   const [editTick, setEditTick] = React.useState(0);
   React.useEffect(() => {
@@ -24,6 +28,7 @@ function Asistencia({
   const [nivel, setNivel] = React.useState('todos'); // 'todos' | 'primaria' | 'secundaria'
   const [modalidad, setModalidad] = React.useState(null); // null = todas
   const [focused, setFocused] = React.useState(null); // programa o proyecto
+  const [profesional, setProfesional] = React.useState(profesionalInicial || null); // null = todos
   const [showEditor, setShowEditor] = React.useState(false);
   const [exportando, setExportando] = React.useState(false);
   const campoNivelBase = nivel === 'primaria' ? 'primaria' : nivel === 'secundaria' ? 'secundaria' : 'series';
@@ -53,9 +58,15 @@ function Asistencia({
   // excluir su propia dimensión (si no, su leyenda se quedaría con una línea).
   const pasaMod = r => !modalidad || modDe(r) === modalidad;
   const pasaFoco = r => !focused || nombreDim(r) === focused;
-  const recsTodo = D.records.filter(r => pasaMod(r) && pasaFoco(r)); // todos los filtros
-  const recsSinMod = D.records.filter(pasaFoco); // para el gráfico de modalidad
-  const recsSinFoco = D.records.filter(pasaMod); // para el gráfico desagregado
+  // Profesionales de cada renglón (vínculo renglón ↔ asignación), una sola vez.
+  const profsDe = React.useMemo(() => new Map(D.records.map((r, i) => [r, window.asisProfesionalesDe ? window.asisProfesionalesDe(r, i) : []])), [D.records, data.projects]);
+  const listaProfs = React.useMemo(() => [...new Set([].concat(...profsDe.values()))].sort((a, b) => a.localeCompare(b, 'es')), [profsDe]);
+  const pasaProf = r => !profesional || (profsDe.get(r) || []).includes(profesional);
+  const recsTodo = D.records.filter(r => pasaMod(r) && pasaFoco(r) && pasaProf(r)); // todos los filtros
+  const recsSinMod = D.records.filter(r => pasaFoco(r) && pasaProf(r)); // para el gráfico de modalidad
+  const recsSinFoco = D.records.filter(r => pasaMod(r) && pasaProf(r)); // para el gráfico desagregado
+  // Tabla en detalle (institución × actividad) al aislar un programa/proyecto o un profesional.
+  const enDetalle = !!(focused || profesional);
   // TeachLabs forma docentes: su cifra directa es "docentes" y sus
   // beneficiarios indirectos son los estudiantes a cargo. Nunca suman a la
   // cobertura directa de estudiantes, así que solo se muestran en docentes
@@ -114,22 +125,23 @@ function Asistencia({
   /* Renglones que componen el elemento aislado: cada uno es una fila real de la
      parrilla (institución × actividad) con su serie del nivel activo. */
   const detalle = React.useMemo(() => {
-    if (!focused) return null;
+    if (!enDetalle) return null;
     return D.records.map((r, idx) => ({
       r,
       idx
-    })).filter(x => nombreDim(x.r) === focused && pasaMod(x.r)).map(({
+    })).filter(x => (!focused || nombreDim(x.r) === focused) && pasaMod(x.r) && pasaProf(x.r)).map(({
       r,
       idx
     }) => {
       const vals = labels.map((_, i) => (r[campoNivel] || r.series)[i] || 0);
       return {
         key: idx,
+        programa: r.programa,
         institucion: r.institucion || '(sin institución)',
         actividad: r.actividad || '—',
         modalidad: modDe(r),
         nivel: nivelDe(r),
-        profesionales: window.asisProfesionalesDe ? window.asisProfesionalesDe(r, idx) : [],
+        profesionales: profsDe.get(r) || [],
         tl: esTL(r) ? {
           doc: Math.max(0, ...(r.docentes || [0])),
           ind: Math.max(0, ...(r.indirectos || [0]))
@@ -139,9 +151,9 @@ function Asistencia({
         total: vals.reduce((a, b) => a + b, 0)
       };
     }).sort((a, b) => b.total - a.total);
-  }, [focused, dim, modalidad, D.records, labels, campoNivel, iCerr, data.projects]);
+  }, [focused, profesional, profsDe, dim, modalidad, D.records, labels, campoNivel, iCerr, data.projects]);
   const hayTL = !!(detalle && detalle.some(x => x.tl));
-  const filaTotal = focused && detalle ? labels.map((_, i) => detalle.reduce((s, x) => s + x.values[i], 0)) : totalSeries;
+  const filaTotal = enDetalle && detalle ? labels.map((_, i) => detalle.reduce((s, x) => s + x.values[i], 0)) : totalSeries;
   const filaTotalSuma = filaTotal.reduce((a, b) => a + b, 0);
 
   // KPIs — todos sobre el conjunto filtrado.
@@ -161,7 +173,7 @@ function Asistencia({
   const cobPri = coberturaDe('primaria').total;
   const cobSec = coberturaDe('secundaria').total;
   const nEdits = window.asistenciaTieneEdiciones ? window.asistenciaTieneEdiciones() : 0;
-  const hayFiltro = nivel !== 'todos' || !!modalidad || !!focused;
+  const hayFiltro = nivel !== 'todos' || !!modalidad || !!focused || !!profesional;
   const indirectosGlobal = (window.asisTotales ? window.asisTotales().indirectos : 0) || (window.coberturaIndirecta ? window.coberturaIndirecta(data) : 0);
   const indirectosFiltro = Math.max(...labels.map((_, i) => recsTodo.reduce((s, r) => s + ((r.indirectos || [])[i] || 0), 0)), 0);
   const indirectos = hayFiltro ? indirectosFiltro : indirectosGlobal;
@@ -172,11 +184,12 @@ function Asistencia({
   const prevWk = totalSeries[iCerr - 1] || 0;
   const delta = prevWk ? Math.round((lastWk - prevWk) / prevWk * 100) : 0;
   const peak = Math.max(...totalSeries, 0);
-  const sufijo = [nivel !== 'todos' ? NIVEL_LBL[nivel] : null, modalidad, focused].filter(Boolean).join(' · ');
+  const sufijo = [nivel !== 'todos' ? NIVEL_LBL[nivel] : null, modalidad, focused, profesional].filter(Boolean).join(' · ');
   const limpiar = () => {
     setNivel('todos');
     setModalidad(null);
     setFocused(null);
+    setProfesional(null);
   };
 
   /* Semanas que restan del año: se muestran SOLO en la tabla (no en las gráficas)
@@ -255,8 +268,8 @@ function Asistencia({
       setExportando(true);
       try {
         await window.exportarAsistenciaExcel({
-          filtro: r => pasaMod(r) && pasaFoco(r),
-          sufijo: [focused, modalidad].filter(Boolean).join('_').replace(/[^\wÁÉÍÓÚáéíóúñÑ]+/g, '-')
+          filtro: r => pasaMod(r) && pasaFoco(r) && pasaProf(r),
+          sufijo: [focused, modalidad, profesional].filter(Boolean).join('_').replace(/[^\wÁÉÍÓÚáéíóúñÑ]+/g, '-')
         });
       } catch (e) {
         alert(e.message || 'No se pudo exportar.');
@@ -279,7 +292,17 @@ function Asistencia({
     className: "asis-filtros"
   }, /*#__PURE__*/React.createElement("span", {
     className: "asis-filtros-lbl"
-  }, "Filtros"), hayFiltro ? /*#__PURE__*/React.createElement(React.Fragment, null, nivel !== 'todos' && /*#__PURE__*/React.createElement("button", {
+  }, "Filtros"), /*#__PURE__*/React.createElement("select", {
+    className: "select asis-prof",
+    value: profesional || '',
+    onChange: e => setProfesional(e.target.value || null),
+    title: "Ver solo los grupos vinculados a las asignaciones de un profesional"
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "Profesional: todos"), listaProfs.map(n => /*#__PURE__*/React.createElement("option", {
+    key: n,
+    value: n
+  }, n))), hayFiltro ? /*#__PURE__*/React.createElement(React.Fragment, null, nivel !== 'todos' && /*#__PURE__*/React.createElement("button", {
     className: "asis-chip",
     onClick: () => setNivel('todos')
   }, NIVEL_LBL[nivel], " ", /*#__PURE__*/React.createElement("span", null, "\u2715")), modalidad && /*#__PURE__*/React.createElement("button", {
@@ -288,7 +311,10 @@ function Asistencia({
   }, modalidad, " ", /*#__PURE__*/React.createElement("span", null, "\u2715")), focused && /*#__PURE__*/React.createElement("button", {
     className: "asis-chip",
     onClick: () => setFocused(null)
-  }, focused, " ", /*#__PURE__*/React.createElement("span", null, "\u2715")), /*#__PURE__*/React.createElement("button", {
+  }, focused, " ", /*#__PURE__*/React.createElement("span", null, "\u2715")), profesional && /*#__PURE__*/React.createElement("button", {
+    className: "asis-chip",
+    onClick: () => setProfesional(null)
+  }, profesional, " ", /*#__PURE__*/React.createElement("span", null, "\u2715")), /*#__PURE__*/React.createElement("button", {
     className: "asis-chip clear",
     onClick: limpiar
   }, "Limpiar todo")) : /*#__PURE__*/React.createElement("span", {
@@ -414,7 +440,7 @@ function Asistencia({
     style: {
       margin: 0
     }
-  }, "Asistencia desagregada", focused ? ' · ' + focused : '', focused && detalle && /*#__PURE__*/React.createElement("span", {
+  }, "Asistencia desagregada", focused ? ' · ' + focused : '', enDetalle && detalle && /*#__PURE__*/React.createElement("span", {
     className: "att-filtro"
   }, " ", detalle.length === 1 ? '1 renglón' : detalle.length + ' renglones')), /*#__PURE__*/React.createElement("div", {
     className: "seg"
@@ -448,20 +474,20 @@ function Asistencia({
   }, /*#__PURE__*/React.createElement("table", {
     className: "table att-table"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
-    className: 'att-fija c1' + (focused ? '' : ' ultima'),
-    style: focused ? null : {
+    className: 'att-fija c1' + (enDetalle ? '' : ' ultima'),
+    style: enDetalle ? null : {
       minWidth: 150
     }
-  }, focused ? 'Institución · actividad' : dim === 'programa' ? 'Programa' : 'Proyecto'), focused && /*#__PURE__*/React.createElement("th", {
+  }, enDetalle ? 'Institución · actividad' : dim === 'programa' ? 'Programa' : 'Proyecto'), enDetalle && /*#__PURE__*/React.createElement("th", {
     className: "att-fija c2"
-  }, dim === 'programa' ? 'Proyecto' : 'Programa'), focused && /*#__PURE__*/React.createElement("th", {
+  }, dim === 'programa' ? 'Proyecto' : 'Programa'), enDetalle && /*#__PURE__*/React.createElement("th", {
     className: "att-fija c3"
-  }, "Modalidad"), focused && /*#__PURE__*/React.createElement("th", {
+  }, "Modalidad"), enDetalle && /*#__PURE__*/React.createElement("th", {
     className: "att-fija c4"
-  }, "Profesional asignado"), focused && /*#__PURE__*/React.createElement("th", {
+  }, "Profesional asignado"), enDetalle && /*#__PURE__*/React.createElement("th", {
     className: "att-fija c5 ultima",
     title: 'Promedio de estudiantes de las 3 últimas semanas cerradas (' + labels.slice(Math.max(0, iCerr - 2), iCerr + 1).join(', ') + '). Solo clubes y bootcamps de Robótica, Nuevas Tecnologías y HSE. ' + window.FMO_NIVELES_TEXTO
-  }, "Nivel de asistencia"), focused && hayTL && /*#__PURE__*/React.createElement("th", {
+  }, "Nivel de asistencia"), enDetalle && hayTL && /*#__PURE__*/React.createElement("th", {
     className: "num",
     style: {
       minWidth: 120
@@ -482,14 +508,14 @@ function Asistencia({
     title: "Semana a\xFAn no reportada"
   }, l)), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "Total"))), /*#__PURE__*/React.createElement("tbody", null, focused ? detalle.map(x => /*#__PURE__*/React.createElement("tr", {
+  }, "Total"))), /*#__PURE__*/React.createElement("tbody", null, enDetalle ? detalle.map(x => /*#__PURE__*/React.createElement("tr", {
     key: x.key
   }, /*#__PURE__*/React.createElement("td", {
     className: "name att-fija c1"
   }, /*#__PURE__*/React.createElement("span", {
     className: "att-vdot",
     style: {
-      background: (seriesAll.find(s => s.name === focused) || {}).color
+      background: focused ? (seriesAll.find(s => s.name === focused) || {}).color : progColor(x.programa)
     }
   }), x.institucion, /*#__PURE__*/React.createElement("div", {
     className: "att-sub"
@@ -545,26 +571,26 @@ function Asistencia({
     className: "num att-pend"
   })), /*#__PURE__*/React.createElement("td", {
     className: "num"
-  }, /*#__PURE__*/React.createElement("strong", null, s.total.toLocaleString('es-CO'))))), focused && detalle.length === 0 && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+  }, /*#__PURE__*/React.createElement("strong", null, s.total.toLocaleString('es-CO'))))), enDetalle && detalle.length === 0 && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
     colSpan: labels.length + semanasPendientes.length + 6 + (hayTL ? 1 : 0)
   }, /*#__PURE__*/React.createElement("div", {
     className: "empty",
     style: {
       padding: '24px 14px'
     }
-  }, "Sin renglones de asistencia para \xAB", focused, "\xBB", modalidad ? ` en modalidad ${modalidad}` : '', "."))), /*#__PURE__*/React.createElement("tr", {
+  }, "Sin renglones de asistencia para \xAB", [focused, profesional].filter(Boolean).join(' · '), "\xBB", modalidad ? ` en modalidad ${modalidad}` : '', ".", profesional ? ' Revisa que sus asignaciones estén vinculadas a renglones de la parrilla.' : ''))), /*#__PURE__*/React.createElement("tr", {
     className: "att-total-row"
   }, /*#__PURE__*/React.createElement("td", {
-    className: 'att-fija c1' + (focused ? '' : ' ultima')
-  }, /*#__PURE__*/React.createElement("strong", null, "Total", sufijo ? ' · ' + sufijo : '')), focused && /*#__PURE__*/React.createElement("td", {
+    className: 'att-fija c1' + (enDetalle ? '' : ' ultima')
+  }, /*#__PURE__*/React.createElement("strong", null, "Total", sufijo ? ' · ' + sufijo : '')), enDetalle && /*#__PURE__*/React.createElement("td", {
     className: "att-fija c2"
-  }), focused && /*#__PURE__*/React.createElement("td", {
+  }), enDetalle && /*#__PURE__*/React.createElement("td", {
     className: "att-fija c3"
-  }), focused && /*#__PURE__*/React.createElement("td", {
+  }), enDetalle && /*#__PURE__*/React.createElement("td", {
     className: "att-fija c4"
-  }), focused && /*#__PURE__*/React.createElement("td", {
+  }), enDetalle && /*#__PURE__*/React.createElement("td", {
     className: "att-fija c5 ultima"
-  }), focused && hayTL && /*#__PURE__*/React.createElement("td", {
+  }), enDetalle && hayTL && /*#__PURE__*/React.createElement("td", {
     className: "num small"
   }, /*#__PURE__*/React.createElement("strong", null, detalle.reduce((s, x) => s + (x.tl ? x.tl.doc : 0), 0).toLocaleString('es-CO'), " \xB7 ", detalle.reduce((s, x) => s + (x.tl ? x.tl.ind : 0), 0).toLocaleString('es-CO'))), filaTotal.map((v, i) => /*#__PURE__*/React.createElement("td", {
     key: i,

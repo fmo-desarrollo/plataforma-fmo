@@ -2,7 +2,8 @@
 function Profesionales({
   data,
   setData,
-  role
+  role,
+  onGo
 }) {
   // La capa Dirección Ejecutiva (y cualquier otra que no sea admin) ve el módulo
   // completo pero sin acciones de escritura.
@@ -288,7 +289,10 @@ function Profesionales({
     data: data,
     equipo: docentesF,
     programa: progFiltro,
-    onVerCalendario: verCalendario
+    onVerCalendario: verCalendario,
+    onVerAsistencia: onGo && window.canAccess(role, 'mo', 'asistencia') ? nombre => onGo('mo', 'asistencia', {
+      profesional: nombre
+    }) : null
   }) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "filter-bar"
   }, /*#__PURE__*/React.createElement("input", {
