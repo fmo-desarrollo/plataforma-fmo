@@ -1,6 +1,8 @@
 /* Utilities — date math, progress, status helpers */
 
-const TODAY = new Date('2026-05-14T12:00:00');
+/* Fecha real de hoy (al mediodía, para que los cálculos por día no dependan de la hora).
+   Hasta el 21-10-2026 era fija (14-may-2026) para la demostración del diseño. */
+const TODAY = (() => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; })();
 
 function parseDate(s) {
   if (!s) return null;

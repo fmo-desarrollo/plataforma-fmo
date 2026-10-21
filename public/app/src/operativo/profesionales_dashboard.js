@@ -49,9 +49,9 @@ function ProfesionalesDashboard({
         vistos.add(id);
         const r = D.records[idx.get(id)];
         if (!r) return;
-        // Mismo alcance que la columna "Nivel de asistencia": solo clubes y
-        // bootcamps de Robótica, Nuevas Tecnologías y HSE.
-        if (!/^(rob[oó]tica|nuevas tecnolog[ií]as|hse)$/i.test((r.programa || '').trim()) || !/club|bootcamp/i.test(r.actividad || '')) return;
+        // Mismo alcance que la columna "Nivel de asistencia" (regla única
+        // asisNivelRenglon): clubes y bootcamps de Robótica, Inglés, NT y HSE.
+        if (!window.asisNivelRenglon(r, iC)) return;
         const vals = [iC, iC - 1, iC - 2].filter(i => i >= 0).map(i => (r.series || [])[i] || 0).filter(v => v > 0);
         if (vals.length) {
           const av = vals.reduce((x, y) => x + y, 0) / vals.length;
@@ -255,7 +255,7 @@ function ProfesionalesDashboard({
     style: {
       marginTop: 8
     }
-  }, window.FMO_NIVELES_TEXTO, ". Solo clubes y bootcamps de Rob\xF3tica, Nuevas Tecnolog\xEDas y HSE.", onVerAsistencia ? ' Clic en un profesional para ver la asistencia de sus grupos.' : '')), /*#__PURE__*/React.createElement("div", {
+  }, window.FMO_NIVELES_TEXTO, ". ", window.FMO_NIVELES_ALCANCE, ".", onVerAsistencia ? ' Clic en un profesional para ver la asistencia de sus grupos.' : '')), /*#__PURE__*/React.createElement("div", {
     className: "card"
   }, cabecera('Profesionales por carga', `· tope ${JORNADA} h (Ley 2101)`), /*#__PURE__*/React.createElement("div", {
     className: "pd-list"

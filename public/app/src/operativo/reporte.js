@@ -52,6 +52,8 @@ function ReporteAsignaciones({
   const [prof, setProf] = React.useState(() => identity || docentes[0]?.nombre || '');
   const [base, setBase] = React.useState(() => window.mondayOf(new Date()));
   const [editing, setEditing] = React.useState(null);
+  // Dirección y Coordinación solo consultan: el servidor no les acepta cambios en reportes.
+  const soloVer = role === 'direccion' || role === 'coord';
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const daysShort = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   // Filas de 6:00 a 19:00, con línea a la media hora.
@@ -142,9 +144,10 @@ function ReporteAsignaciones({
   }, "Semana siguiente \u203A"), /*#__PURE__*/React.createElement("button", {
     className: "btn sm ghost",
     onClick: () => setBase(window.mondayOf(new Date()))
-  }, "Esta semana")), role !== 'direccion' && /*#__PURE__*/React.createElement("button", {
-    className: "btn primary"
-  }, /*#__PURE__*/React.createElement(MOIcon.check, null), " Enviar")), /*#__PURE__*/React.createElement("div", {
+  }, "Esta semana")), !soloVer && /*#__PURE__*/React.createElement("span", {
+    className: "muted small",
+    title: "Cada franja queda guardada al darle Guardar en la ventana; no hace falta enviar nada m\xE1s"
+  }, "Se guarda autom\xE1ticamente")), /*#__PURE__*/React.createElement("div", {
     className: "grid g-side"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "wsch-grid",
@@ -195,7 +198,7 @@ function ReporteAsignaciones({
         },
         onClick: e => {
           e.stopPropagation();
-          if (role !== 'direccion') setEditing(slot);
+          if (!soloVer) setEditing(slot);
         }
       }, /*#__PURE__*/React.createElement("div", {
         className: "wsch-block-prog",
@@ -213,9 +216,9 @@ function ReporteAsignaciones({
     return /*#__PURE__*/React.createElement("div", {
       key: d,
       className: "wsch-cell wsch-free disp",
-      title: role === 'direccion' ? 'Disponible' : 'Disponible — clic para reportar',
+      title: soloVer ? 'Disponible' : 'Disponible — clic para reportar',
       onClick: e => {
-        if (role === 'direccion') return;
+        if (soloVer) return;
         const m = e.nativeEvent.offsetY > e.currentTarget.clientHeight / 2 ? 0.5 : 0;
         setEditing({
           id: 'new-' + Date.now(),

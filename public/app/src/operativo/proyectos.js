@@ -125,7 +125,7 @@ function ProyectosFormalizados({
   }
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "filter-bar"
-  }, /*#__PURE__*/React.createElement("button", {
+  }, role === 'admin' && /*#__PURE__*/React.createElement("button", {
     className: "btn primary",
     onClick: () => setShowAdd(true)
   }, /*#__PURE__*/React.createElement(MOIcon.plus, null), " Nuevo proyecto"), /*#__PURE__*/React.createElement("input", {

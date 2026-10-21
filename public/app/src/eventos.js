@@ -197,7 +197,7 @@ function EventosTable({
     title: "Cancelar"
   }, "\u2715"))) : /*#__PURE__*/React.createElement("tr", {
     key: ev.id,
-    onDoubleClick: () => startEdit(ev)
+    onDoubleClick: soloLectura ? undefined : () => startEdit(ev)
   }, /*#__PURE__*/React.createElement("td", {
     className: "ev-name"
   }, ev.nombre || /*#__PURE__*/React.createElement("span", {
@@ -247,7 +247,7 @@ function EventosTable({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "plus",
     size: 12
-  }), " Agregar evento"), /*#__PURE__*/React.createElement("span", {
+  }), " Agregar evento"), !soloLectura && /*#__PURE__*/React.createElement("span", {
     className: "ev-hint"
   }, "Doble clic en una fila para editarla. Los cambios se guardan autom\xE1ticamente.")));
 }

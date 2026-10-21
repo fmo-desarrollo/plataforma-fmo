@@ -991,7 +991,10 @@ function AliSeguimiento({
   const [sub, setSub] = React.useState('bitacora');
   const [editInt, setEditInt] = React.useState(null);
   const [editCom, setEditCom] = React.useState(null);
-  const today = new Date('2026-07-06');
+
+  // Fecha real (antes fija en 06-jul-2026, de la demostración del diseño).
+  const today = window.TODAY;
+  const hoyISO = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
   function diasRestantes(f) {
     if (!f) return null;
     return Math.round((new Date(f + 'T12:00:00') - today) / 86400000);
@@ -1102,7 +1105,7 @@ function AliSeguimiento({
   }), isAdmin && sub === 'bitacora' && /*#__PURE__*/React.createElement("button", {
     className: "btn accent",
     onClick: () => setEditInt({
-      fecha: '2026-07-06'
+      fecha: hoyISO
     })
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "plus",

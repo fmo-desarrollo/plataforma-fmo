@@ -120,6 +120,7 @@
   ];
   window.asisNivelDe = avg => window.FMO_NIVELES_ASIS.find(x => avg < x.max);
   window.FMO_NIVELES_TEXTO = 'Crítico < 15 (60 %) · Regular 15–21,25 (60–85 %) · Positivo 21,25–24 (85–96 %) · Excelente ≥ 24 (96 %), sobre un grupo de 25';
+  window.FMO_NIVELES_ALCANCE = 'Solo clubes y bootcamps de Robótica, Inglés, Nuevas Tecnologías y HSE';
   window.asisNivelRenglon = function (r, iCerr, formal) {
     const aplica = /^(rob[oó]tica|nuevas tecnolog[ií]as|hse|ingl[eé]s)$/i.test((r.programa || '').trim())
       && /club|bootcamp/i.test((r.actividad || '') + ' ' + (r.actividad ? '' : (formal || '')));

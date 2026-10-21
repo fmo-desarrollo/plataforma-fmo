@@ -132,7 +132,7 @@ function InitiativesModule({
       onChange: e => setQuery(e.target.value)
     })), /*#__PURE__*/React.createElement("div", {
       className: "spacer"
-    }), /*#__PURE__*/React.createElement("button", {
+    }), role === 'admin' && /*#__PURE__*/React.createElement("button", {
       className: "btn ghost",
       onClick: resetData,
       title: "Restaurar datos iniciales"
@@ -287,7 +287,8 @@ function ObjetivoItem({
   onOpenInitiative,
   allInitiatives,
   crossLinks,
-  onToggleLink
+  onToggleLink,
+  soloLectura
 }) {
   const avg = objetivoAvg(obj);
   if (editMode) {
@@ -406,11 +407,14 @@ function ObjetivoItem({
     onClick: () => onOpenInitiative && onOpenInitiative(i.id)
   }, /*#__PURE__*/React.createElement("span", {
     className: "cross-chip-code"
-  }, i.code), i.name)))), obj.indicadores.map(ind => /*#__PURE__*/React.createElement(IndicadorCard, {
+  }, i.code), i.name)))), /*#__PURE__*/React.createElement("fieldset", {
+    className: "ro-fieldset",
+    disabled: !!soloLectura
+  }, obj.indicadores.map(ind => /*#__PURE__*/React.createElement(IndicadorCard, {
     key: ind.id,
     ind: ind,
     onPatch: patch => onPatchInd(ind.id, patch)
-  }))));
+  })))));
 }
 function ObjetivosView({
   objetivos,
@@ -831,7 +835,8 @@ function ObjetivosView({
         onOpenInitiative: onOpenInitiative,
         allInitiatives: initiatives || [],
         crossLinks: crossLinks,
-        onToggleLink: iniId => toggleLink(o.id, iniId)
+        onToggleLink: iniId => toggleLink(o.id, iniId),
+        soloLectura: !isAdmin
       });
     }), editMode && /*#__PURE__*/React.createElement("button", {
       className: "obj-add-btn",

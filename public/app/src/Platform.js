@@ -1673,6 +1673,7 @@ function Platform() {
     onResetIni: resetIni
   }), /*#__PURE__*/React.createElement(BotAsistente, {
     role: role,
+    identity: identity,
     moduleLabel: moduleLabel,
     sectionLabel: sectionLabel
   }));

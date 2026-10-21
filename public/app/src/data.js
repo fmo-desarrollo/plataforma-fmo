@@ -42,7 +42,7 @@ const HORIZONS = {
 };
 
 /* Helper to build activities with planned dates inside a horizon window.
-   actual progress is simulated based on today's date (2026-05-14).
+   los avances iniciales se simularon con fecha 14-may-2026 (hoy los estados usan la fecha real).
 */
 function buildAct(id, name, weight, pStart, pEnd, progress, aStart, aEnd) {
   return {

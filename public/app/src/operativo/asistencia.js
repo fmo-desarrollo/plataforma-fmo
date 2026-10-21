@@ -119,7 +119,7 @@ function Asistencia({
   const sinFicha = proyConAsis.filter(n => !nombresFormalesTodos.includes(n)).length;
   const iCerr = D.semanaCerrada != null ? Math.min(D.semanaCerrada, labels.length - 1) : labels.length - 1;
   const iUlt = labels.length - 1;
-  /* Nivel de asistencia (solo clubes y bootcamps de Robótica, Nuevas
+  /* Nivel de asistencia (solo clubes y bootcamps de Robótica, Inglés, Nuevas
      Tecnologías y HSE): promedio de estudiantes de las 3 últimas semanas
      CERRADAS, sin contar semanas en 0 (receso o sin sesión). */
   const nivelDe = r => window.asisNivelRenglon(r, iCerr, formalDe(r));
@@ -489,7 +489,7 @@ function Asistencia({
     className: "att-fija c4"
   }, "Profesional asignado"), enDetalle && /*#__PURE__*/React.createElement("th", {
     className: "att-fija c5 ultima",
-    title: 'Promedio de estudiantes de las 3 últimas semanas cerradas (' + labels.slice(Math.max(0, iCerr - 2), iCerr + 1).join(', ') + '). Solo clubes y bootcamps de Robótica, Nuevas Tecnologías y HSE. ' + window.FMO_NIVELES_TEXTO
+    title: 'Promedio de estudiantes de las 3 últimas semanas cerradas (' + labels.slice(Math.max(0, iCerr - 2), iCerr + 1).join(', ') + '). ' + window.FMO_NIVELES_ALCANCE + '. ' + window.FMO_NIVELES_TEXTO
   }, "Nivel de asistencia"), enDetalle && hayTL && /*#__PURE__*/React.createElement("th", {
     className: "num",
     style: {
