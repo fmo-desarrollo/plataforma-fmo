@@ -170,6 +170,25 @@ function Profesionales({
       };
     });
   }
+
+  // Calendario → «Asignar a»: el profesional queda a cargo de esa asignación en
+  // Proyectos (junto con quien ya la tenga) y, si no tenía horario, toma el del bloque.
+  function vincularAsignacion(profName, asigId, horarioTexto) {
+    setData(d => ({
+      ...d,
+      projects: (d.projects || []).map(p => {
+        if (p.id !== asigId) return p;
+        const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+        const ps = String(p.persona || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
+        const persona = ps.some(x => nk(x) === nk(profName)) ? p.persona : ps.length ? p.persona + ' y ' + profName : profName;
+        return {
+          ...p,
+          persona,
+          horario: p.horario || horarioTexto
+        };
+      })
+    }));
+  }
   function deleteSeries(profName, seriesId) {
     setData(d => {
       const h = {
@@ -410,7 +429,9 @@ function Profesionales({
       onAssign: notifyAssign,
       onAddRecurring: addRecurringSlots,
       onDeleteSeries: deleteSeries,
-      readOnly: !puedeProgramar
+      readOnly: !puedeProgramar,
+      formales: data.formalProjects || window.PROYECTOS_2026 || [],
+      onVincular: vincularAsignacion
     })))));
   }), list.length > 0 && tab === 'docentes' && (() => {
     const J = window.JORNADA_SEMANAL || 42;

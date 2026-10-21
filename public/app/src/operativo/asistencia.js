@@ -67,6 +67,7 @@ function Asistencia({
   const recsSinFoco = D.records.filter(r => pasaMod(r) && pasaProf(r)); // para el gráfico desagregado
   // Tabla en detalle (institución × actividad) al aislar un programa/proyecto o un profesional.
   const enDetalle = !!(focused || profesional);
+  const colProyecto = !(dim === 'proyecto' && focused);
   // TeachLabs forma docentes: su cifra directa es "docentes" y sus
   // beneficiarios indirectos son los estudiantes a cargo. Nunca suman a la
   // cobertura directa de estudiantes, así que solo se muestran en docentes
@@ -146,12 +147,14 @@ function Asistencia({
           doc: Math.max(0, ...(r.docentes || [0])),
           ind: Math.max(0, ...(r.indirectos || [0]))
         } : null,
-        contexto: dim === 'programa' ? formalDe(r) || r.proyecto || '—' : r.programa || '—',
+        // Columna 2: Proyecto, salvo con un proyecto aislado (ahí todos son del mismo y va Programa).
+        contexto: colProyecto ? formalDe(r) || r.proyecto || '—' : r.programa || '—',
+        subPrograma: colProyecto && !(dim === 'programa' && focused) ? r.programa || '' : '',
         values: vals,
         total: vals.reduce((a, b) => a + b, 0)
       };
     }).sort((a, b) => b.total - a.total);
-  }, [focused, profesional, profsDe, dim, modalidad, D.records, labels, campoNivel, iCerr, data.projects]);
+  }, [focused, profesional, profsDe, colProyecto, dim, modalidad, D.records, labels, campoNivel, iCerr, data.projects]);
   const hayTL = !!(detalle && detalle.some(x => x.tl));
   const filaTotal = enDetalle && detalle ? labels.map((_, i) => detalle.reduce((s, x) => s + x.values[i], 0)) : totalSeries;
   const filaTotalSuma = filaTotal.reduce((a, b) => a + b, 0);
@@ -480,7 +483,7 @@ function Asistencia({
     }
   }, enDetalle ? 'Institución · actividad' : dim === 'programa' ? 'Programa' : 'Proyecto'), enDetalle && /*#__PURE__*/React.createElement("th", {
     className: "att-fija c2"
-  }, dim === 'programa' ? 'Proyecto' : 'Programa'), enDetalle && /*#__PURE__*/React.createElement("th", {
+  }, colProyecto ? 'Proyecto' : 'Programa'), enDetalle && /*#__PURE__*/React.createElement("th", {
     className: "att-fija c3"
   }, "Modalidad"), enDetalle && /*#__PURE__*/React.createElement("th", {
     className: "att-fija c4"
@@ -521,7 +524,9 @@ function Asistencia({
     className: "att-sub"
   }, x.actividad)), /*#__PURE__*/React.createElement("td", {
     className: "small muted att-fija c2"
-  }, x.contexto), /*#__PURE__*/React.createElement("td", {
+  }, x.contexto, x.subPrograma && /*#__PURE__*/React.createElement("div", {
+    className: "att-sub"
+  }, x.subPrograma)), /*#__PURE__*/React.createElement("td", {
     className: "small muted att-fija c3"
   }, /*#__PURE__*/React.createElement("span", {
     className: "att-vdot",

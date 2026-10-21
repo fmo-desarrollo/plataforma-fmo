@@ -1,6 +1,9 @@
 // Weekly schedule grid for docentes — Lun-Sáb, navigable weeks, click-to-assign
 /* soloAgregar (perfil Profesional en Mis asignaciones): agrega actividades en
-   espacios libres y edita solo las suyas (porProf); lo asignado no se mueve. */
+   espacios libres y edita solo las suyas (porProf); lo asignado no se mueve.
+   formales + onVincular (20-10-2026): al crear un bloque se elige «Proyectos» y
+   «Asignar a» (una asignación de ese proyecto); al guardar, el profesional queda a
+   cargo de esa asignación en Proyectos (y sale el aviso de asignación nueva). */
 function WeeklySchedule({
   prof,
   projects,
@@ -11,7 +14,9 @@ function WeeklySchedule({
   onDeleteSeries,
   slotDefaults,
   readOnly,
-  soloAgregar
+  soloAgregar,
+  formales,
+  onVincular
 }) {
   const {
     PROGRAM_META
@@ -48,8 +53,23 @@ function WeeklySchedule({
   function commit(nextSlots) {
     onChange(prof.nombre, wk, nextSlots);
   }
+  // Texto de horario que Proyectos y la carga horaria saben leer (leerHorarioTexto).
+  const textoHorario = d => {
+    const N = ['Lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const sel = (Array.isArray(d.days) && d.days.length ? d.days : [d.day]).slice().sort((a, b) => a - b);
+    const h = x => {
+      const H = Math.floor(x),
+        m = Math.round((x - H) * 60);
+      return (H > 12 ? H - 12 : H) + ':' + String(m).padStart(2, '0') + (H >= 12 ? ' pm' : ' am');
+    };
+    const dias = sel.map((i, k) => k === 0 ? N[i].charAt(0).toUpperCase() + N[i].slice(1) : N[i]).join(' y ');
+    return dias + ' ' + h(d.start) + '–' + h(d.end);
+  };
   function saveSlot(data) {
     const isNew = !!data._new;
+    const vincular = !!(data.asigId && onVincular);
+    if (vincular) onVincular(prof.nombre, data.asigId, textoHorario(data));
+    const avisar = vincular ? null : onAssign; // vinculado: el aviso sale del cambio de responsable en Proyectos
     const rep = data.repeat || 'none';
     // Selected weekdays (Outlook-style). Fall back to the single day.
     const selDays = Array.isArray(data.days) && data.days.length ? data.days.slice().sort((a, b) => a - b) : [data.day];
@@ -96,7 +116,7 @@ function WeeklySchedule({
         }));
       });
       onAddRecurring(prof.nombre, instances);
-      if (onAssign) onAssign(prof.nombre, wk, {
+      if (avisar) avisar(prof.nombre, wk, {
         ...data,
         repeat: rep,
         until: data.until,
@@ -153,7 +173,7 @@ function WeeklySchedule({
       day: selDays[0]
     });
     commit(next);
-    if (isNew && onAssign) onAssign(prof.nombre, wk, data);
+    if (isNew && avisar) avisar(prof.nombre, wk, data);
     setEditing(null);
   }
   function deleteSlot(id) {
@@ -297,6 +317,9 @@ function WeeklySchedule({
     actividades: (window.HOUR_CATS || []).filter(c => c.id !== 'formacion').map(c => c.label),
     munis: Object.keys(window.MUNI_COORDS),
     asignaciones: (projects || []).filter(p => p.persona === prof.nombre),
+    prof: prof,
+    proyectos: onVincular && !soloAgregar ? formales || [] : null,
+    todas: projects || [],
     onSave: saveSlot,
     esNueva: !!editing._new,
     esActividad: !!soloAgregar,
@@ -318,12 +341,51 @@ function SlotModal({
   onDeleteSeries,
   onClose,
   esNueva,
-  esActividad
+  esActividad,
+  prof,
+  proyectos,
+  todas
 }) {
+  const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const personas = s => String(s || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
+  const formalDe = p => (window.asisFormalDeAsignacion ? window.asisFormalDeAsignacion(p) : p.proyectoFormal || p.proyecto) || '';
+  const asigInicial = slot.asigId ? (todas || []).find(p => p.id === slot.asigId) : null;
   const [f, setF] = React.useState({
     ...slot,
-    days: slot.days || [slot.day]
+    days: slot.days || [slot.day],
+    proyecto: slot.proyecto || (asigInicial ? formalDe(asigInicial) : '')
   });
+  // «Asignar a»: asignaciones del proyecto elegido (no cerradas), primero las más
+  // probables: las suyas, las sin responsable y las de sus programas.
+  const delProyecto = React.useMemo(() => {
+    if (!f.proyecto) return [];
+    const mias = p => personas(p.persona).some(x => nk(x) === nk(prof && prof.nombre));
+    const puntaje = p => mias(p) ? 0 : !personas(p.persona).length ? 1 : prof && (prof.programas || []).includes(p.programa) ? 2 : 3;
+    return (todas || []).filter(p => p.estado !== 'Cerrado' && nk(formalDe(p)) === nk(f.proyecto)).map(p => ({
+      p,
+      g: puntaje(p)
+    })).sort((a, b) => a.g - b.g || String(a.p.institucion).localeCompare(String(b.p.institucion), 'es'));
+  }, [f.proyecto, todas, prof]);
+  const GRUPO = ['Ya a su cargo', 'Sin responsable', 'De sus programas', 'A cargo de otra persona'];
+  const elegirAsig = id => {
+    const a = (todas || []).find(x => x.id === id);
+    if (!a) {
+      setF(p => ({
+        ...p,
+        asigId: undefined
+      }));
+      return;
+    }
+    setF(p => ({
+      ...p,
+      asigId: a.id,
+      programa: a.programa || p.programa,
+      label: a.institucion + (a.formato ? ' · ' + a.formato : ''),
+      municipio: a.municipio || p.municipio
+    }));
+  };
+  const asigSel = f.asigId ? (todas || []).find(p => p.id === f.asigId) : null;
+  const deOtro = asigSel && personas(asigSel.persona).length && !personas(asigSel.persona).some(x => nk(x) === nk(prof && prof.nombre));
   const set = (k, v) => setF(p => ({
     ...p,
     [k]: v
@@ -410,7 +472,54 @@ function SlotModal({
       const v = fromHM(e.target.value);
       set('end', v > f.start ? v : f.start + 0.25);
     }
-  }))), /*#__PURE__*/React.createElement("div", {
+  }))), proyectos && /*#__PURE__*/React.createElement("div", {
+    className: "grid g-2",
+    style: {
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "field"
+  }, /*#__PURE__*/React.createElement("label", null, "Proyectos"), /*#__PURE__*/React.createElement("select", {
+    className: "select",
+    value: f.proyecto || '',
+    onChange: e => setF(p => ({
+      ...p,
+      proyecto: e.target.value,
+      asigId: undefined
+    }))
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "\u2014 Sin proyecto (otra actividad) \u2014"), [...proyectos].sort((a, b) => String(a.name).localeCompare(String(b.name), 'es')).map(x => /*#__PURE__*/React.createElement("option", {
+    key: x.name,
+    value: x.name
+  }, x.name)))), /*#__PURE__*/React.createElement("div", {
+    className: "field"
+  }, /*#__PURE__*/React.createElement("label", null, "Asignar a"), /*#__PURE__*/React.createElement("select", {
+    className: "select",
+    value: f.asigId || '',
+    disabled: !f.proyecto,
+    onChange: e => elegirAsig(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, !f.proyecto ? '— Elige primero el proyecto —' : delProyecto.length ? '— Elige la asignación —' : '— Este proyecto no tiene asignaciones abiertas —'), GRUPO.map((g, gi) => delProyecto.some(x => x.g === gi) && /*#__PURE__*/React.createElement("optgroup", {
+    key: g,
+    label: g
+  }, delProyecto.filter(x => x.g === gi).map(({
+    p
+  }) => /*#__PURE__*/React.createElement("option", {
+    key: p.id,
+    value: p.id
+  }, p.institucion, p.programa ? ' · ' + p.programa : '', p.formato ? ' · ' + p.formato : '', gi === 3 ? ' (' + p.persona + ')' : '')))))), deOtro && /*#__PURE__*/React.createElement("div", {
+    className: "small muted",
+    style: {
+      gridColumn: '1 / -1'
+    }
+  }, "Esta asignaci\xF3n ya est\xE1 a cargo de ", asigSel.persona, ": ", prof.nombre, " quedar\xE1 como responsable junto con esa persona."), asigSel && !asigSel.horario && /*#__PURE__*/React.createElement("div", {
+    className: "small muted",
+    style: {
+      gridColumn: '1 / -1'
+    }
+  }, "Su horario en Proyectos quedar\xE1 con el de este bloque.")), /*#__PURE__*/React.createElement("div", {
     className: "field",
     style: {
       marginBottom: 10
@@ -431,7 +540,7 @@ function SlotModal({
   }, (actividades || []).map(a => /*#__PURE__*/React.createElement("option", {
     key: a,
     value: a
-  }, a))))), isFormacion && (asignaciones || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, a))))), !proyectos && isFormacion && (asignaciones || []).length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "field",
     style: {
       marginBottom: 10
