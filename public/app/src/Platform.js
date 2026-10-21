@@ -606,7 +606,15 @@ function PlatformSidebar({
     style: {
       paddingLeft: 4
     }
-  }, "Vista al 7 sep 2026", /*#__PURE__*/React.createElement("br", null), "FMO \xB7 Planeaci\xF3n 2026")));
+  }, (() => {
+    // Fecha del último cambio guardado en la plataforma (por cualquier persona).
+    const f = (window.__FMO_SYNC || {}).ultimaActualizacion;
+    const d = f ? new Date(f) : new Date();
+    const M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    return /*#__PURE__*/React.createElement("span", {
+      title: f ? 'Último cambio guardado: ' + d.toLocaleString('es-CO') : ''
+    }, "Vista al ", d.getDate(), " ", M[d.getMonth()], " ", d.getFullYear());
+  })(), /*#__PURE__*/React.createElement("br", null), "FMO \xB7 Planeaci\xF3n 2026")));
 }
 
 /* ---------------- Tweaks ---------------- */

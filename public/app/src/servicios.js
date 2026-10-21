@@ -76,6 +76,8 @@
         if (j[k]) { setOrig.call(localStorage, k, j[k].valor); ver[k] = j[k].version; ultimo[k] = srv[k] = j[k].valor; }
         else { ver[k] = 0; localStorage.removeItem(k); }
       });
+      // Fecha del cambio más reciente en los datos compartidos (pie del menú: «Vista al …»).
+      S.ultimaActualizacion = SYNC_KEYS.map(k => j[k] && j[k].fecha).filter(Boolean).sort().pop() || null;
       S.ok = true;
     } else S.ok = false;
   } catch (e) { S.ok = false; }
@@ -110,6 +112,7 @@
         });
         if (r.ok) {
           const j = await r.json(); ver[k] = j.version; srv[k] = envio; ultimo[k] = valor; S.error = null; S.conflicto = false;
+          S.ultimaActualizacion = new Date().toISOString();
           if (envio !== valor) { S.cambiosRemotos = true; } // se guardó combinado con cambios de otros: conviene recargar
           break;
         }
