@@ -19,7 +19,11 @@
    cuenta con sus asignaciones y su reporte.
    Sin acceso: Sara Arias, Gabriel Vélez (no están en la lista de empleados activos).
    Voluntarios con acceso desde el 15-10-2026: Annika Heinrich, Lasania Heath,
-   Jana Gul, Angus McDonald y Sarah Valadier (perfil prof). */
+   Jana Gul, Angus McDonald y Sarah Valadier (perfil prof).
+   20-10-2026: Junta Directiva (perfil junta, correos personales). Esta lista (más
+   los cambios de Administración → Usuarios) es la ÚNICA que da el perfil Junta:
+   desactivar aquí quita el acceso. Un correo nuevo de Gmail también va en la
+   política «Equipo» de Cloudflare Access. */
 window.FMO_USUARIOS = [
  {
   "nombre": "Henry García Gaviria",
@@ -220,6 +224,69 @@ window.FMO_USUARIOS = [
   "rol": "prof",
   "cargo": "Voluntaria Inglés",
   "claveTemporal": true
+ },
+ {
+  "nombre": "Mónica Restrepo",
+  "correo": "monica.t.restrepo@gmail.com",
+  "correoConfirmado": true,
+  "rol": "junta",
+  "cargo": "Miembro de Junta Directiva"
+ },
+ {
+  "nombre": "Susan Reichle",
+  "correo": "susangreichle@gmail.com",
+  "correoConfirmado": true,
+  "rol": "junta",
+  "cargo": "Miembro de Junta Directiva"
+ },
+ {
+  "nombre": "Claudia Restrepo",
+  "correo": "crestrepo.mintegral@gmail.com",
+  "correoConfirmado": true,
+  "rol": "junta",
+  "cargo": "Miembro de Junta Directiva"
+ },
+ {
+  "nombre": "Santiago Cock",
+  "correo": "santiago@santiagocockrada.co",
+  "correoConfirmado": true,
+  "rol": "junta",
+  "cargo": "Miembro de Junta Directiva"
+ },
+ {
+  "nombre": "Esteban Gómez",
+  "correo": "gomez.g.esteban@gmail.com",
+  "correoConfirmado": true,
+  "rol": "junta",
+  "cargo": "Miembro de Junta Directiva"
+ },
+ {
+  "nombre": "Marlon Vargas",
+  "correo": "marlonvargas177@gmail.com",
+  "correoConfirmado": true,
+  "rol": "junta",
+  "cargo": "Miembro de Junta Directiva"
+ },
+ {
+  "nombre": "Jaime Arteaga",
+  "correo": "jarteaga@arteaga-latam.com",
+  "correoConfirmado": true,
+  "rol": "junta",
+  "cargo": "Miembro de Junta Directiva"
+ },
+ {
+  "nombre": "Marina Orth Russert",
+  "correo": "orth.russert@gmail.com",
+  "correoConfirmado": true,
+  "rol": "junta",
+  "cargo": "Miembro de Junta Directiva"
+ },
+ {
+  "nombre": "Daniel Bustamante (prueba Junta)",
+  "correo": "msrdaneil@gmail.com",
+  "correoConfirmado": true,
+  "rol": "junta",
+  "cargo": "Cuenta de prueba del perfil Junta (Desarrollo Institucional)"
  }
 ];
 

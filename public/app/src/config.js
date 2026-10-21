@@ -2,15 +2,13 @@
    dist/src/config.js. Ajustar urlPlataforma y juntaCorreos antes de publicar. */
 window.FMO_CONFIG = {
   entorno: 'produccion',
-  version: '202610210446',
+  version: '202610210501',
   urlPlataforma: 'https://visorth.org/app/',
   botEndpoint: '/api/bot',
   correoEndpoint: '/api/correo',
   datosEndpoint: '/api/datos',
   accesoCloudflare: true,
-  // Junta Directiva (perfil junta). Debe coincidir con JUNTA_CORREOS de wrangler.toml
-  // y con la regla de correos externos de Cloudflare Access. msrdaneil@: prueba de Daniel.
-  juntaCorreos: ['monica.t.restrepo@gmail.com', 'susangreichle@gmail.com', 'crestrepo.mintegral@gmail.com',
-    'santiago@santiagocockrada.co', 'gomez.g.esteban@gmail.com', 'marlonvargas177@gmail.com',
-    'jarteaga@arteaga-latam.com', 'orth.russert@gmail.com', 'msrdaneil@gmail.com'],
+  // Junta Directiva: desde el 20-10-2026 vive en Usuarios (src/data_usuarios.js +
+  // Administración → Usuarios, perfil Junta). Esta lista queda vacía a propósito.
+  juntaCorreos: [],
 };
