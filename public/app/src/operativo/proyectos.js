@@ -1,13 +1,28 @@
 // Proyectos module. La pestaña general "Asignaciones operativas" se retiró
 // (23-09-2026): las asignaciones se ven y editan en la ficha de cada proyecto
 // y en el calendario de cada profesional.
+// Dos pestañas (22-10-2026): «Dashboard de proyectos» (proyecto_dashboard.jsx,
+// un proyecto a la vez) y «Monitoreo» (el listado de siempre, sin cambios).
 function Proyectos({
   data,
   setData,
   role
 }) {
   const formalCount = (data.formalProjects || window.PROYECTOS_2026 || []).length;
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, (window.PROYECTO_FORM_STYLE || '') + (window.PROY_ASIG_STYLE || '')), /*#__PURE__*/React.createElement("div", {
+  const [tab, setTab] = React.useState(() => {
+    try {
+      return localStorage.getItem('fmo_proy_tab') || 'dashboard';
+    } catch (e) {
+      return 'dashboard';
+    }
+  });
+  const cambiar = t => {
+    setTab(t);
+    try {
+      localStorage.setItem('fmo_proy_tab', t);
+    } catch (e) {}
+  };
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, (window.PROYECTO_FORM_STYLE || '') + (window.PROY_ASIG_STYLE || '') + (window.PROY_DASH_STYLE || '')), /*#__PURE__*/React.createElement("div", {
     className: "page-header"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
     className: "page-title"
@@ -16,7 +31,22 @@ function Proyectos({
   }, formalCount, " proyectos formalizados \xB7 ", data.projects.length, " asignaciones operativas")), /*#__PURE__*/React.createElement("div", {
     className: "page-actions",
     id: "proy-actions"
-  })), /*#__PURE__*/React.createElement(ProyectosFormalizados, {
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "mo-tabs",
+    style: {
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: `mo-tab ${tab === 'dashboard' ? 'active' : ''}`,
+    onClick: () => cambiar('dashboard')
+  }, "Dashboard de proyectos"), /*#__PURE__*/React.createElement("button", {
+    className: `mo-tab ${tab === 'monitoreo' ? 'active' : ''}`,
+    onClick: () => cambiar('monitoreo')
+  }, "Monitoreo \xB7 ", formalCount)), tab === 'dashboard' && window.ProyectoDashboard ? /*#__PURE__*/React.createElement(ProyectoDashboard, {
+    data: data,
+    setData: setData,
+    role: role
+  }) : /*#__PURE__*/React.createElement(ProyectosFormalizados, {
     data: data,
     setData: setData,
     role: role
