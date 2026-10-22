@@ -225,26 +225,17 @@ function MuniAsistencia({
   const optProy = opciones('proyecto', x => formalDe(x.r));
   const optInst = opciones('institucion', x => x.r.institucion);
   const recs = delMuni.filter(x => pasa(x));
-  const esTL = r => /teachlabs/i.test(r.programa || '');
-  const valores = r => quien === 'docentes' ? r.docentes || [] : esTL(r) ? [] : quien === 'primaria' ? r.primaria || [] : quien === 'secundaria' ? r.secundaria || [] : r.series || [];
+
+  // TeachLabs: sus estudiantes (si los reporta) cuentan como los de cualquier actividad.
+  const valores = r => quien === 'docentes' ? r.docentes || [] : quien === 'primaria' ? r.primaria || [] : quien === 'secundaria' ? r.secundaria || [] : r.series || [];
   const semanal = labels.map((_, i) => recs.reduce((s, x) => s + (valores(x.r)[i] || 0), 0));
   let corrido = 0;
   const acumulada = semanal.map(v => corrido += v);
   const total = corrido;
   const semanasConAsis = semanal.filter(v => v > 0).length;
-  // Cobertura (regla de Asistencia): por institución, el máximo de la suma
-  // semanal de sus grupos; luego se suman las instituciones.
-  const cobDe = (lista, campo) => {
-    const porInst = {};
-    lista.forEach(x => {
-      const a = porInst[x.r.institucion] = porInst[x.r.institucion] || labels.map(() => 0);
-      (x.r[campo] || []).forEach((v, i) => {
-        a[i] += v || 0;
-      });
-    });
-    return Object.values(porInst).reduce((s, a) => s + Math.max(0, ...a), 0);
-  };
-  const cobEst = cobDe(recs.filter(x => !esTL(x.r)), 'series');
+  // Cobertura: regla única, máximo semanal de cada actividad (coberturaPorActividad).
+  const cobDe = (lista, campo) => window.coberturaPorActividad(lista.map(x => x.r), campo).total;
+  const cobEst = cobDe(recs, 'series');
   const cobDoc = cobDe(recs, 'docentes');
   const porGrupo = recs.map(x => {
     const v = valores(x.r);
@@ -359,13 +350,13 @@ function MuniAsistencia({
     value: cobEst,
     unit: "est.",
     color: "#abd037",
-    sub: "M\xE1ximo semanal por instituci\xF3n"
+    sub: "M\xE1ximo semanal por actividad"
   }), /*#__PURE__*/React.createElement(StatBlock, {
     label: "Docentes formados",
     value: cobDoc,
     unit: "doc.",
     color: "#2CACD0",
-    sub: "M\xE1ximo semanal por instituci\xF3n"
+    sub: "M\xE1ximo semanal por actividad"
   }), /*#__PURE__*/React.createElement(StatBlock, {
     label: "Semanas con asistencia",
     value: semanasConAsis,

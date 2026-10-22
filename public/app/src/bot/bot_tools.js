@@ -132,8 +132,8 @@ function botConsultarIniciativas(input) {
    renglones (176 × 28 semanas × 5 campos ≈ 430 KB) y la API rechazaba la
    petición ("request too large", máx 256 KB): el bot se caía con preguntas
    amplias. Ahora:
-   - Los totales que la plataforma muestra (cobertura directa = máx. semanal
-     por institución, indirectos, docentes, desglose por modalidad y nivel,
+   - Los totales que la plataforma muestra (cobertura directa = máx. semanal de cada actividad, sumado; antes: máx. semanal
+     de cada actividad, indirectos, docentes, desglose por modalidad y nivel,
      semana cerrada/en carga) vienen YA calculados, igual que en pantalla.
    - Los renglones se resumen y se paginan; el detalle por semana solo va
      cuando se piden semanas concretas o cuando el resultado es pequeño.
@@ -199,10 +199,9 @@ function _botTokensIncluidos(hay, needle) {
   const h = new Set(tk(hay)), n = tk(needle);
   return n.length > 0 && n.every(w => h.has(w) || [...h].some(x => x.startsWith(w) || w.startsWith(x) && x.length > 3));
 }
+// Regla única de la plataforma: máximo semanal de cada actividad, sumado.
 function _botCoberturaIE(recs, L, campo) {
-  const m = {};
-  recs.forEach(r => { const a = m[r.institucion] || (m[r.institucion] = Array(L).fill(0)); (r[campo] || []).forEach((v, i) => { a[i] += v || 0; }); });
-  return Object.values(m).reduce((s, a) => s + Math.max(0, ...a), 0);
+  return window.coberturaPorActividad(recs, campo).total;
 }
 function botConsultarAsistencia(input) {
   input = input || {};
@@ -321,7 +320,7 @@ function botConsultarAsistencia(input) {
   return JSON.stringify({
     encontrado: true, filtros_aplicados: filtros, aviso_interpretacion: avisoInterpretacion || undefined,
     semanas_no_reconocidas: noReconocidas.length ? noReconocidas : undefined,
-    DEFINICIONES: 'cobertura_directa = ESTUDIANTES distintos (máx. semanal por institución, primaria+secundaria): es la cifra oficial de "cuántos estudiantes atendemos". asistencia semanal = suma de asistentes en una semana. La suma de semanas NO son estudiantes, son asistencias acumuladas: no la reportes como estudiantes. beneficiarios_indirectos = estudiantes a cargo de los docentes formados (TeachLabs); NO suman a la cobertura directa. docentes = docentes formados. cobertura_primaria y cobertura_secundaria se calculan cada una por separado (máximo semanal de cada nivel), por eso su suma puede diferir de cobertura_directa: no las presentes como una suma exacta. instituciones_o_espacios_en_parrilla cuenta nombres distintos en la planilla (incluye sedes y espacios comunitarios); la cifra oficial de instituciones está en consultar_metas.',
+    DEFINICIONES: 'cobertura_directa = beneficiarios directos (máximo semanal de cada actividad —club, bootcamp, clase—, sumado; primaria+secundaria): es la cifra oficial de "cuántos estudiantes atendemos". asistencia semanal = suma de asistentes en una semana. La suma de semanas NO son estudiantes, son asistencias acumuladas: no la reportes como estudiantes. beneficiarios_indirectos = estudiantes a cargo de los docentes formados (TeachLabs); NO suman a la cobertura directa. docentes = docentes formados. cobertura_primaria y cobertura_secundaria se calculan cada una por separado (máximo semanal de cada nivel), por eso su suma puede diferir de cobertura_directa: no las presentes como una suma exacta. instituciones_o_espacios_en_parrilla cuenta nombres distintos en la planilla (incluye sedes y espacios comunitarios); la cifra oficial de instituciones está en consultar_metas.',
     totales: {
       cobertura_directa: _botCoberturaIE(recs, L, 'series'),
       cobertura_primaria: _botCoberturaIE(recs, L, 'primaria'),
@@ -561,13 +560,8 @@ function _botInstitucionesCount() {
 }
 function _botProyectosCount() { return (window.PROYECTOS_2026 || []).length; }
 function _botCoberturaMax() {
-  const A = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA; if (!A) return 0;
-  let mx = 0;
-  (A.weekLabels || []).forEach((_, i) => {
-    const s = A.records.reduce((a, r) => a + (r.series[i] || 0), 0);
-    if (s > mx) mx = s;
-  });
-  return mx;
+  // Misma cifra que Metas: regla única (máximo semanal de cada actividad).
+  return window.coberturaEfectiva ? window.coberturaEfectiva('series').total : 0;
 }
 function _botCurrentFor(m) {
   // Fuente efectiva vía window.asisTotales() (archivo + ediciones).

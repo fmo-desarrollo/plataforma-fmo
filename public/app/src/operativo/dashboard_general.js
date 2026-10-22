@@ -18,27 +18,21 @@ function MODashboardGeneral({
   })).sort((a, b) => b.value - a.value);
   const intensity = window.programIntensity(data.projects);
   const asis = window.asisTotales ? window.asisTotales() : window.ASISTENCIA_TOTALS || {};
-  // Cobertura directa por programa: misma regla que el KPI (máximo semanal
-  // por institución de primaria+secundaria; TeachLabs no cuenta).
+  // Cobertura directa por programa: misma regla que el KPI (máximo semanal de
+  // cada actividad, sumado; TeachLabs no cuenta). Las barras suman el total.
   const estProg = (() => {
     const D = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA || {
       records: []
     };
     const por = {};
     D.records.forEach(r => {
-      if (/teachlabs/i.test(r.programa || '')) return;
-      const k = r.programa,
-        inst = r.institucion;
-      por[k] = por[k] || {};
-      const s = por[k][inst] || (por[k][inst] = []);
-      (r.series || []).forEach((v, i) => {
-        s[i] = (s[i] || 0) + (v || 0);
-      });
+      // TeachLabs entra solo si reporta estudiantes (bootcamps «Estudiantes y profesores»).
+      (por[r.programa] = por[r.programa] || []).push(r);
     });
-    const rows = Object.entries(por).map(([label, insts]) => ({
+    const rows = Object.entries(por).map(([label, recs]) => ({
       label,
       color: (PROGRAM_META[label] || {}).color || '#888',
-      value: Object.values(insts).reduce((a, s) => a + Math.max(0, ...s), 0)
+      value: window.coberturaPorActividad(recs, 'series').total
     })).filter(x => x.value > 0).sort((a, b) => b.value - a.value);
     const tot = rows.reduce((a, x) => a + x.value, 0) || 1;
     return rows.map(x => ({
@@ -235,7 +229,7 @@ function MODashboardGeneral({
     style: {
       marginTop: 10
     }
-  }, "M\xE1ximo semanal por instituci\xF3n seg\xFAn la parrilla de asistencia. TeachLabs no suma: forma docentes. Una instituci\xF3n con dos programas cuenta en cada uno, por eso la suma de barras puede superar levemente el total.")));
+  }, "M\xE1ximo semanal de cada actividad (club, bootcamp, clase), sumado, seg\xFAn la parrilla de asistencia. TeachLabs solo suma los estudiantes que reporta (sus docentes van aparte). Las barras suman exactamente el total.")));
 }
 Object.assign(window, {
   MODashboardGeneral

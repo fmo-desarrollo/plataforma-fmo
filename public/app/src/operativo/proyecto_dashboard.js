@@ -469,7 +469,7 @@ function ProyectoDashboard({
     porInst[r.institucion] = porInst[r.institucion] || labels.map(() => 0);
     (r.series || []).forEach((v, i) => porInst[r.institucion][i] += v || 0);
   });
-  const cobertura = Object.values(porInst).reduce((s, a) => s + Math.max(0, ...a), 0);
+  const cobertura = window.coberturaPorActividad(renglones.map(x => x.r), 'series').total; // máx. por actividad
   const grupos = renglones.map(({
     r,
     i
@@ -740,7 +740,7 @@ function ProyectoDashboard({
     label: "Cobertura directa",
     value: cobertura,
     color: "#abd037",
-    sub: "m\xE1x. semanal por instituci\xF3n"
+    sub: "m\xE1x. semanal por actividad"
   }), /*#__PURE__*/React.createElement(StatBlock, {
     label: "Nivel de asistencia",
     value: nivelProm != null ? f1(nivelProm) : '—',

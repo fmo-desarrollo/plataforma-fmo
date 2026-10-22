@@ -160,18 +160,8 @@ function Asistencia({
   const filaTotalSuma = filaTotal.reduce((a, b) => a + b, 0);
 
   // KPIs — todos sobre el conjunto filtrado.
-  const coberturaDe = campo => {
-    const m = {};
-    recsTodo.forEach(r => {
-      if (!m[r.institucion]) m[r.institucion] = labels.map(() => 0);
-      (r[campo] || r.series).forEach((v, i) => m[r.institucion][i] += v || 0);
-    });
-    const vals = Object.values(m);
-    return {
-      total: vals.reduce((s, a) => s + Math.max(...a), 0),
-      nInst: vals.length
-    };
-  };
+  // Regla única: máximo semanal de cada actividad, sumado (coberturaPorActividad).
+  const coberturaDe = campo => window.coberturaPorActividad(recsTodo, campo);
   const cobertura = coberturaDe(campoNivel);
   const cobPri = coberturaDe('primaria').total;
   const cobSec = coberturaDe('secundaria').total;
@@ -335,7 +325,7 @@ function Asistencia({
     className: "stat-value"
   }, cobertura.total.toLocaleString('es-CO')), /*#__PURE__*/React.createElement("div", {
     className: "stat-sub"
-  }, soloTL ? 'TeachLabs · máx. semanal por institución' : nivel === 'todos' ? `primaria ${cobPri.toLocaleString('es-CO')} · secundaria ${cobSec.toLocaleString('es-CO')}` : `máx. semanal por institución (${cobertura.nInst} IE)`)), /*#__PURE__*/React.createElement("div", {
+  }, soloTL ? 'TeachLabs · máx. semanal por actividad' : nivel === 'todos' ? `primaria ${cobPri.toLocaleString('es-CO')} · secundaria ${cobSec.toLocaleString('es-CO')}` : `máx. semanal por actividad (${cobertura.nInst} IE)`)), /*#__PURE__*/React.createElement("div", {
     className: "card stat"
   }, /*#__PURE__*/React.createElement("div", {
     className: "stat-label"

@@ -146,6 +146,7 @@ window.LineChart = LineChart;
 // ===== Cobertura (coverage) helpers =====
 // Direct coverage = Σ over institutions of the institution's MAX weekly attendance.
 // (distinct people don't accumulate week to week within the same space)
+// 22-10-2026: regla única = máximo semanal de cada actividad (coberturaPorActividad).
 function coberturaDirecta() {
   const D = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA;
   if (!D || !D.records) return {
@@ -153,23 +154,16 @@ function coberturaDirecta() {
     maxByInst: {},
     nInst: 0
   };
-  const byInst = {};
+  const maxByInst = {};
   D.records.forEach(r => {
     const inst = r.institucion || r.proyecto || r.programa || 'N/D';
-    if (!byInst[inst]) byInst[inst] = D.weekLabels.map(() => 0);
-    r.series.forEach((v, i) => byInst[inst][i] += v || 0);
+    maxByInst[inst] = (maxByInst[inst] || 0) + Math.max(0, ...(r.series || []).map(v => v || 0));
   });
-  let total = 0;
-  const maxByInst = {};
-  Object.entries(byInst).forEach(([inst, weeks]) => {
-    const m = Math.max(0, ...weeks);
-    maxByInst[inst] = m;
-    total += m;
-  });
+  const c = window.coberturaPorActividad(D.records, 'series');
   return {
-    total,
+    total: c.total,
     maxByInst,
-    nInst: Object.keys(byInst).length
+    nInst: c.nInst
   };
 }
 // Indirect coverage = Σ of "estudiantes a cargo" reported on TeachLabs (docente) rosters.

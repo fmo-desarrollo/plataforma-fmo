@@ -309,15 +309,9 @@ function MetasView({
   function proyectosCount() {
     return (window.PROYECTOS_2026 || []).length;
   }
+  // Regla única: máximo semanal de cada actividad, sumado (22-10-2026).
   function coberturaMax() {
-    const A = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA;
-    if (!A) return 0;
-    let mx = 0;
-    A.weekLabels.forEach((_, i) => {
-      const s = A.records.reduce((a, r) => a + (r.series[i] || 0), 0);
-      if (s > mx) mx = s;
-    });
-    return mx;
+    return window.coberturaEfectiva ? window.coberturaEfectiva('series').total : 0;
   }
   function currentFor(m) {
     // Fuente efectiva vía window.asisTotales() (archivo + ediciones).

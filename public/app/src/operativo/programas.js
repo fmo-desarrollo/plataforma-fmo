@@ -20,8 +20,8 @@ function Programas({
     week.hours[i % 5] += w;
   });
 
-  /* Marco de asistencia del programa: cobertura directa = máx. semanal por
-     institución (primaria + secundaria, nunca indirectos), con la misma
+  /* Marco de asistencia del programa: cobertura directa = máx. semanal de cada
+     actividad, sumado por institución (primaria + secundaria, nunca indirectos), con la misma
      metodología del módulo Asistencia. El municipio sale de las asignaciones
      operativas (institución + programa); si no hay, de cualquier asignación de
      esa institución. */
@@ -83,10 +83,18 @@ function Programas({
         s: Array(L).fill(0),
         p: Array(L).fill(0),
         q: Array(L).fill(0),
-        municipio: muniDe(r)
+        municipio: muniDe(r),
+        cobAct: 0,
+        priAct: 0,
+        secAct: 0
       };
       const x = porIE[k];
       x.actividades++;
+      const mx = a => Math.max(0, ...(a || []).map(v => v || 0));
+      // Regla única: cada actividad aporta su máximo semanal.
+      x.cobAct += mx((r.primaria || []).map((v, i) => (v || 0) + ((r.secundaria || [])[i] || 0)));
+      x.priAct += mx(r.primaria);
+      x.secAct += mx(r.secundaria);
       for (let i = 0; i < L; i++) {
         x.p[i] += r.primaria[i] || 0;
         x.q[i] += r.secundaria[i] || 0;
@@ -95,9 +103,9 @@ function Programas({
     });
     const ies = Object.values(porIE).map(x => ({
       ...x,
-      cob: Math.max(0, ...x.s),
-      pri: Math.max(0, ...x.p),
-      sec: Math.max(0, ...x.q),
+      cob: x.cobAct,
+      pri: x.priAct,
+      sec: x.secAct,
       ult: x.s[iC] || 0,
       acum: x.s.reduce((a, b) => a + b, 0)
     })).sort((a, b) => b.cob - a.cob);
@@ -248,7 +256,7 @@ function Programas({
     style: {
       marginBottom: 8
     }
-  }, "M\xE1x. semanal por instituci\xF3n, sumado por municipio \xB7 ", asis.semanas, " semanas reportadas"), /*#__PURE__*/React.createElement("table", {
+  }, "M\xE1x. semanal de cada actividad, sumado por instituci\xF3n y municipio \xB7 ", asis.semanas, " semanas reportadas"), /*#__PURE__*/React.createElement("table", {
     className: "table prog-cob"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Municipio"), /*#__PURE__*/React.createElement("th", {
     className: "num"

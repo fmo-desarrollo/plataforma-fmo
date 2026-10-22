@@ -307,31 +307,36 @@ window.asisCrearRenglonDesdeAsignacion = function (p, opts) {
   return nuevoId;
 };
 
-/* Cobertura directa por nivel sobre la fuente efectiva (Σ del máximo semanal
-   por institución). La usan el KPI de Asistencia y las Metas 2026. */
-window.coberturaEfectiva = function (campo) {
-  const D = window.asistenciaEfectiva();
+/* REGLA ÚNICA DE BENEFICIARIOS (22-10-2026, decisión de Dirección): cada
+   actividad (renglón de la parrilla: club, bootcamp, clase curricular…) aporta
+   su máximo semanal, y se suman las actividades. Puede haber varias por
+   institución y por programa. Así el total, las barras por programa, los
+   municipios, los proyectos y las metas suman siempre lo mismo.
+   (Antes: máximo de la suma semanal por institución, que dependía de qué
+   semana coincidían las actividades y no cuadraba con las barras.) */
+window.coberturaPorActividad = function (records, campo) {
   const k = campo || 'series';
-  const m = {};
-  D.records.forEach(r => {
-    if (!m[r.institucion]) m[r.institucion] = D.weekLabels.map(() => 0);
-    (r[k] || r.series).forEach((v, i) => m[r.institucion][i] += v || 0);
+  const inst = new Set();
+  let total = 0;
+  (records || []).forEach(r => {
+    const m = Math.max(0, ...(r[k] || []).map(v => v || 0));
+    total += m;
+    if (m > 0) inst.add(r.institucion);
   });
-  const vals = Object.values(m);
   return {
-    total: vals.reduce((s, a) => s + Math.max(...a), 0),
-    nInst: vals.length
+    total,
+    nInst: inst.size,
+    nAct: (records || []).length
   };
 };
-/* Máximo semanal agregado de indirectos o docentes, sobre la fuente efectiva. */
+/* Cobertura directa por nivel sobre la fuente efectiva. La usan el KPI de
+   Asistencia, Inicio, los dashboards y las Metas 2026. */
+window.coberturaEfectiva = function (campo) {
+  return window.coberturaPorActividad(window.asistenciaEfectiva().records, campo || 'series');
+};
+/* Docentes formados e indirectos: misma regla (máximo de cada actividad). */
 window.maxSemanalEfectivo = function (campo) {
-  const D = window.asistenciaEfectiva();
-  let mx = 0;
-  D.weekLabels.forEach((_, i) => {
-    const s = D.records.reduce((a, r) => a + ((r[campo] || [])[i] || 0), 0);
-    if (s > mx) mx = s;
-  });
-  return mx;
+  return window.coberturaPorActividad(window.asistenciaEfectiva().records, campo).total;
 };
 
 /* Totales de asistencia para las vistas. Únicos lectores autorizados: leen la
