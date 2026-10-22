@@ -145,13 +145,17 @@ function _botFormalDe(r) {
   const MAP = window.PARRILLA_TO_FORMAL || {};
   return r.proyectoFormal !== undefined ? r.proyectoFormal : (MAP[r.proyecto] !== undefined ? MAP[r.proyecto] : r.proyecto);
 }
+/* Posición de cada renglón en la fuente efectiva que está consultando el bot
+   (botConsultarAsistencia la fija). asistenciaEfectiva() devuelve una copia
+   nueva cuando hay ediciones, así que buscar el renglón en otra copia fallaba. */
+let _botIdxRenglon = null;
+const _botIdxDe = r => (_botIdxRenglon && _botIdxRenglon.has(r)) ? _botIdxRenglon.get(r) : undefined;
 function _botFormadorDe(r) {
-  if (window.asisVinculos && window.asisRecordId) {
-    const D = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA;
-    const i = D.records.indexOf(r);
-    const id = i >= 0 ? window.asisRecordId(r, i) : window.asisRecordId(r);
-    const ps = window.asisVinculos(null, D.records).deRegistro.get(id);
-    if (ps) { const n = [...new Set(ps.map(p => p.persona).filter(Boolean))]; return n.length ? n.join(', ') : null; }
+  // Regla única de la plataforma (vinculo_asis.js): personas reales de las
+  // asignaciones vigentes del renglón, «A y B» separados. 22-10-2026.
+  if (window.asisProfesionalesDe) {
+    const n = window.asisProfesionalesDe(r, _botIdxDe(r));
+    if (n.length) return n.join(', ');
   }
   const OP = window.__FMO_OPDATA || {};
   const clave = window.asisClaveRenglon || ((i, p) => _botNorm(i) + '||' + _botNorm(p));
@@ -166,29 +170,13 @@ function _botFormadorDe(r) {
   const ganadores = top > 0 ? punt.filter(o => o.n === top) : punt;
   return [...new Set(ganadores.map(o => o.p.persona))].join(', ');
 }
-/* Municipio de un renglón: asignación operativa (institución+programa, luego
-   institución), y si no, el municipio más frecuente de su proyecto. Misma
-   lógica que la vista Operación por programa. */
-let _botMuniCache = null;
+/* Municipio de un renglón: la MISMA regla de Municipios y Programas
+   (window.asisMunicipioDe: asignaciones vinculadas al renglón; si no tiene, el
+   del proyecto cuando es uno solo). Sin vínculo no se adivina: «Sin municipio».
+   22-10-2026: antes el bot usaba su propia heurística y podía ubicar un renglón
+   en otro municipio que la pantalla. */
 function _botMunicipioDe(r) {
-  const OP = window.__FMO_OPDATA || {};
-  const projs = OP.projects || window.PROJECTS_RAW || [];
-  // La caché se invalida con CUALQUIER cambio de asignaciones: Platform
-  // reemplaza el arreglo (nueva referencia) en cada alta, edición o baja.
-  if (!_botMuniCache || _botMuniCache.ref !== projs) {
-    const clave = window.asisClaveRenglon || ((i, p) => _botNorm(i) + '||' + _botNorm(p));
-    const limpia = s => _botNorm(s).replace(/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b.*$/, '').replace(/\b\d{1,2}(:\d{2})?\s*(am|pm)\b.*$/, '').trim();
-    const pc = {}, pi = {}, pp = {};
-    const suma = (k, m) => { if (!k || !m) return; (pp[k] = pp[k] || {})[m] = (pp[k][m] || 0) + 1; };
-    projs.forEach(p => { if (!p.municipio) return;
-      if (p.institucion) { pc[clave(limpia(p.institucion), p.programa)] = p.municipio; const k = clave(limpia(p.institucion), ''); if (!pi[k]) pi[k] = p.municipio; }
-      [p.proyecto, p.aliado, p.proyectoFormal].forEach(k => suma(_botNorm(k), p.municipio)); });
-    (window.PROYECTOS_2026 || []).forEach(f => { const m = f.municipio || (f.municipios || [])[0]; if (m) suma(_botNorm(f.name), m); });
-    _botMuniCache = { ref: projs, clave, limpia, pc, pi, pp };
-  }
-  const C = _botMuniCache, ie = C.limpia(r.institucion);
-  const top = o => o ? Object.entries(o).sort((a, b) => b[1] - a[1])[0][0] : null;
-  return C.pc[C.clave(ie, r.programa)] || C.pi[C.clave(ie, '')] || top(C.pp[_botNorm(_botFormalDe(r))]) || top(C.pp[_botNorm(r.proyecto)]) || 'Sin municipio';
+  return (window.asisMunicipioDe ? window.asisMunicipioDe(r, _botIdxDe(r)) : '') || 'Sin municipio';
 }
 /* Coincidencia por palabras (ignora artículos y "de"): "Club de primaria"
    encuentra "Club primaria". Se usa como segunda oportunidad de los filtros de
@@ -206,9 +194,10 @@ function _botCoberturaIE(recs, L, campo) {
 function botConsultarAsistencia(input) {
   input = input || {};
   const D = (window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA) || { weekLabels: [], records: [] };
+  _botIdxRenglon = new Map(D.records.map((r, i) => [r, i]));
   const labels = D.weekLabels || [];
   const L = labels.length;
-  const formales = (window.PROYECTOS_2026 || []).map(p => p.name);
+  const formales = (((window.__FMO_OPDATA || {}).formalProjects) || window.PROYECTOS_2026 || []).map(p => p.name);
 
   function applyFilters(recs, opts) {
     let out = recs;

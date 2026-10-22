@@ -38,40 +38,9 @@ function Programas({
       records: []
     };
     const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-    const clave = window.asisClaveRenglon || ((i, p) => nk(i) + '||' + nk(p));
-    // Quita horarios pegados al nombre ("Parque educativo Martes 3 a 5").
-    const limpiaIE = s => nk(s).replace(/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b.*$/, '').replace(/\b\d{1,2}(:\d{2})?\s*(am|pm)\b.*$/, '').trim();
-    const muniPorClave = {},
-      muniPorIE = {},
-      muniPorProy = {};
-    const suma = (o, k, m) => {
-      if (!k || !m) return;
-      (o[k] = o[k] || {})[m] = (o[k][m] || 0) + 1;
-    };
-    data.projects.forEach(p => {
-      if (!p.municipio) return;
-      if (p.institucion) {
-        muniPorClave[clave(limpiaIE(p.institucion), p.programa)] = p.municipio;
-        const ki = clave(limpiaIE(p.institucion), '');
-        if (!muniPorIE[ki]) muniPorIE[ki] = p.municipio;
-      }
-      [p.proyecto, p.aliado, p.proyectoFormal].forEach(k => suma(muniPorProy, nk(k), p.municipio));
-    });
-    // Municipio de la ficha formal, si la trae.
-    (window.PROYECTOS_2026 || []).forEach(f => {
-      const m = f.municipio || (f.municipios || [])[0];
-      if (m) suma(muniPorProy, nk(f.name), m);
-    });
-    const MAPF = window.PARRILLA_TO_FORMAL || {};
-    const top = o => o ? Object.entries(o).sort((a, b) => b[1] - a[1])[0][0] : null;
-    // Primero la regla de Municipios (asignaciones vinculadas al renglón);
-    // la heurística por institución/proyecto queda de respaldo. 22-10-2026.
-    const muniDe = r => {
-      const vinc = window.asisMunicipioDe ? window.asisMunicipioDe(r, A.records.indexOf(r)) : '';
-      if (vinc) return vinc;
-      const ie = limpiaIE(r.institucion);
-      return muniPorClave[clave(ie, r.programa)] || muniPorIE[clave(ie, '')] || top(muniPorProy[nk(r.proyectoFormal)]) || top(muniPorProy[nk(r.proyecto)]) || top(muniPorProy[nk(MAPF[r.proyecto])]) || 'Sin municipio';
-    };
+    // Municipio del renglón: la MISMA regla de Municipios y del bot
+    // (asisMunicipioDe); sin vínculo no se adivina. 22-10-2026.
+    const muniDe = r => (window.asisMunicipioDe ? window.asisMunicipioDe(r, A.records.indexOf(r)) : '') || 'Sin municipio';
     const L = A.weekLabels.length;
     const iC = A.semanaCerrada != null ? Math.min(A.semanaCerrada, L - 1) : L - 1;
     const porIE = {};
