@@ -1,5 +1,5 @@
 // Utilidades comunes de las funciones del servidor (Cloudflare Pages Functions).
-import { ROLES, ELIMINADOR } from './_usuarios.js';
+import { ROLES, ELIMINADOR, GESTORES } from './_usuarios.js';
 
 export const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
@@ -46,7 +46,7 @@ export async function correoVerificado(request, env) {
    La cuenta ELIMINADOR nunca se desactiva ni cambia de perfil. */
 export const CLAVE_USUARIOS = 'fmo-usuarios-v1';
 export const PERFILES = ['admin', 'direccion', 'coord', 'prof', 'junta'];
-export { ELIMINADOR };
+export { ELIMINADOR, GESTORES };
 export async function rolesActuales(env) {
   const roles = { ...ROLES };
   try {

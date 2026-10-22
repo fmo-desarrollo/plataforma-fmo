@@ -1,4 +1,4 @@
-/* Administración → Usuarios (solo FMO_ELIMINADOR, desarrolloinstitucional@).
+/* Administración → Usuarios (FMO_GESTORES: cuenta principal y Sergio Hernández; la cuenta principal no se modifica).
    Quién entra a la plataforma y con qué perfil. La base está en
    src/data_usuarios.js; aquí se guardan solo los cambios en la clave
    fmo-usuarios-v1 (D1): personas nuevas, cambios de perfil o cargo y cuentas

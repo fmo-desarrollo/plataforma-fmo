@@ -290,16 +290,24 @@ window.FMO_USUARIOS = [
  }
 ];
 
-/* ELIMINAR (proyectos, profesionales, asignaciones, aliados, objetivos,
-   indicadores, actividades, eventos, horarios…) es exclusivo de esta cuenta.
-   El resto de admin edita pero no borra. */
+/* Cuentas con permisos especiales (22-10-2026):
+   - FMO_GESTORES (cuenta principal y Sergio Hernández): ELIMINAR registros
+     (proyectos, profesionales, asignaciones, aliados, objetivos, indicadores,
+     actividades, eventos, horarios…) y gestionar Administración → Usuarios.
+   - FMO_ELIMINADOR (solo la cuenta principal): Correos, Respaldo de datos y
+     Editar meta. Su cuenta nunca se modifica desde Usuarios.
+   El resto de admin edita pero no borra. El servidor aplica la misma regla. */
 window.FMO_ELIMINADOR = "desarrolloinstitucional@fundaorth.org";
-window.fmoPuedeEliminar = function () {
+window.FMO_GESTORES = ["desarrolloinstitucional@fundaorth.org", "shernandez@fundaorth.org"];
+window.fmoCorreoActual = function () {
   const id = window.__FMO_IDENTITY;
-  if (!id) return false;
+  if (!id) return '';
   const u = (window.FMO_USUARIOS || []).find(x => x.nombre === id);
-  return !!u && (u.correo || '').toLowerCase() === window.FMO_ELIMINADOR;
+  return u ? (u.correo || '').toLowerCase() : '';
 };
+window.fmoPuedeEliminar = () => window.FMO_GESTORES.includes(window.fmoCorreoActual());
+window.fmoPuedeGestionarUsuarios = window.fmoPuedeEliminar;
+window.fmoEsCuentaPrincipal = () => window.fmoCorreoActual() === window.FMO_ELIMINADOR;
 
 /* Cambios hechos en Administración → Usuarios (clave fmo-usuarios-v1, en D1).
    Esta lista es la base; los cambios agregan personas, cambian perfil o cargo

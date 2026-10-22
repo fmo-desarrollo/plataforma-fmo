@@ -592,7 +592,8 @@
 }
 .mo-scope .wsch-block:hover { filter: brightness(1.04); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 .mo-scope .wsch-block-prog { font-size: 10px; font-weight: 700; line-height: 1.1; }
-.mo-scope .wsch-block-lbl { font-size: 10.5px; color: var(--fg); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+.mo-scope .wsch-block-lbl { font-size: 10.5px; font-weight: 600; color: var(--fg); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+.mo-scope .wsch-block-det { font-size: 10px; color: var(--fg-muted); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* grupo o detalle, bajo la institución */
 .mo-scope .wsch-block-muni { font-size: 9.5px; color: var(--fg-subtle); }
 .mo-scope .wsch-block-time { font-size: 9px; color: var(--fg-subtle); margin-top: auto; font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) {

@@ -7,7 +7,7 @@ function MisAsignaciones({
   setData,
   identity
 }) {
-  const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const esMia = a => a.persona && String(a.persona).split(/\s+y\s+|\s+-\s+|,|\//i).some(x => nk(x) === nk(identity));
   const prof = (data.profesionales || []).find(p => nk(p.nombre) === nk(identity)) || {
     nombre: identity,

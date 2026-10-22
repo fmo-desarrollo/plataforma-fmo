@@ -4,6 +4,24 @@
    formales + onVincular (20-10-2026): al crear un bloque se elige «Proyectos» y
    «Asignar a» (una asignación de ese proyecto); al guardar, el profesional queda a
    cargo de esa asignación en Proyectos (y sale el aviso de asignación nueva). */
+/* Asignación de un bloque del calendario (22-10-2026): la vinculada (asigId) o,
+   en bloques creados antes de «Asignar a», la que corresponde por nombre del grupo
+   o por programa + institución + municipio. Entre varias posibles: primero la de
+   este profesional, luego las que no tienen responsable. Solo sugiere: no cambia datos. */
+window.fmoAsignacionDeBloque = function (slot, prof, projects) {
+  if (!slot) return null;
+  const P = projects || [];
+  if (slot.asigId) return P.find(p => p.id === slot.asigId) || null;
+  const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  const personas = s => String(s || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
+  const partes = String(slot.label || '').split(' · ').map(x => x.trim()).filter(Boolean);
+  const lugar = partes[0] || '';
+  const mismoLugar = p => window.asisMismoLugar ? window.asisMismoLugar(p.institucion, lugar) : nk(p.institucion) === nk(lugar);
+  const candidatas = P.filter(p => p.estado !== 'Cerrado' && (p.nombre && nk(p.nombre) === nk(slot.label) || lugar && nk(p.programa) === nk(slot.programa) && mismoLugar(p) && (!slot.municipio || !p.municipio || nk(p.municipio) === nk(slot.municipio))));
+  const suya = p => personas(p.persona).some(x => nk(x) === nk(prof && prof.nombre));
+  const orden = p => (p.nombre && nk(p.nombre) === nk(slot.label) ? 0 : 3) + (suya(p) ? 0 : !personas(p.persona).length ? 1 : 2);
+  return candidatas.sort((a, b) => orden(a) - orden(b))[0] || null;
+};
 function WeeklySchedule({
   prof,
   projects,
@@ -21,6 +39,7 @@ function WeeklySchedule({
   const {
     PROGRAM_META
   } = window;
+  const nk2 = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const [base, setBase] = React.useState(() => window.mondayOf(new Date()));
   const [editing, setEditing] = React.useState(null); // {slot} or {day,start} for new
 
@@ -279,9 +298,19 @@ function WeeklySchedule({
         style: {
           color: col
         }
-      }, slot.programa || 'Actividad', slot.seriesId ? ' ↻' : ''), /*#__PURE__*/React.createElement("div", {
-        className: "wsch-block-lbl"
-      }, slot.label), slot.municipio && /*#__PURE__*/React.createElement("div", {
+      }, slot.programa || 'Actividad', slot.seriesId ? ' ↻' : ''), (() => {
+        // Institución siempre visible (de la asignación); debajo, el grupo o el detalle.
+        const a = window.fmoAsignacionDeBloque(slot, prof, projects);
+        const partes = String(slot.label || '').split(' · ').map(x => x.trim()).filter(Boolean);
+        const inst = a && a.institucion || partes[0] || '';
+        // Sin repetir la institución si el nombre del grupo ya la trae («Clubes … · IE …»).
+        const det = (a ? a.nombre || a.formato || '' : partes.slice(1).join(' · ')).split(' · ').filter(x => nk2(x) !== nk2(inst)).join(' · ');
+        return /*#__PURE__*/React.createElement(React.Fragment, null, inst && /*#__PURE__*/React.createElement("div", {
+          className: "wsch-block-lbl"
+        }, inst), det && nk2(det) !== nk2(inst) && /*#__PURE__*/React.createElement("div", {
+          className: "wsch-block-det"
+        }, det));
+      })(), slot.municipio && /*#__PURE__*/React.createElement("div", {
         className: "wsch-block-muni"
       }, slot.municipio), slot.porProf && /*#__PURE__*/React.createElement("div", {
         className: "wsch-block-propio"
@@ -349,10 +378,14 @@ function SlotModal({
   const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const personas = s => String(s || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
   const formalDe = p => (window.asisFormalDeAsignacion ? window.asisFormalDeAsignacion(p) : p.proyectoFormal || p.proyecto) || '';
-  const asigInicial = slot.asigId ? (todas || []).find(p => p.id === slot.asigId) : null;
+  // Bloques creados antes de «Asignar a» no traen vínculo: se sugiere la asignación
+  // que corresponde (fmoAsignacionDeBloque); al guardar queda vinculada.
+  const asigInicial = esNueva ? null : proyectos ? window.fmoAsignacionDeBloque(slot, prof, todas) : null;
+  const sugerida = !!(asigInicial && !slot.asigId);
   const [f, setF] = React.useState({
     ...slot,
     days: slot.days || [slot.day],
+    asigId: slot.asigId || (asigInicial ? asigInicial.id : undefined),
     proyecto: slot.proyecto || (asigInicial ? formalDe(asigInicial) : '')
   });
   // «Asignar a»: asignaciones del proyecto elegido (no cerradas), primero las más
@@ -509,7 +542,12 @@ function SlotModal({
   }) => /*#__PURE__*/React.createElement("option", {
     key: p.id,
     value: p.id
-  }, p.institucion, p.programa ? ' · ' + p.programa : '', p.formato ? ' · ' + p.formato : '', gi === 3 ? ' (' + p.persona + ')' : '')))))), deOtro && /*#__PURE__*/React.createElement("div", {
+  }, p.institucion, p.programa ? ' · ' + p.programa : '', p.formato ? ' · ' + p.formato : '', gi === 3 ? ' (' + p.persona + ')' : '')))))), sugerida && f.asigId === asigInicial.id && /*#__PURE__*/React.createElement("div", {
+    className: "small muted",
+    style: {
+      gridColumn: '1 / -1'
+    }
+  }, "Este bloque no estaba vinculado: se sugiere la asignaci\xF3n que corresponde por programa, instituci\xF3n y municipio. Conf\xEDrmela o elija otra; al guardar quedar\xE1 vinculada."), deOtro && /*#__PURE__*/React.createElement("div", {
     className: "small muted",
     style: {
       gridColumn: '1 / -1'

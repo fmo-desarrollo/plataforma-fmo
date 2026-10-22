@@ -334,7 +334,7 @@ function Modal({
 window.fmoProgramaPrincipal = function (p, projects) {
   const progs = p && p.programas || [];
   if (!progs.length) return null;
-  const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const cuenta = {};
   (projects || []).forEach(a => {
     if (a.estado === 'Cerrado' || !progs.includes(a.programa)) return;
@@ -355,7 +355,7 @@ function MOAvatar({
   const initials = (name || '').split(' ').filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase();
   let prog = programa;
   if (prog === undefined) {
-    const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+    const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     const D = window.__FMO_OPDATA || {};
     const f = (D.profesionales || []).find(x => nk(x.nombre) === nk(name));
     prog = f ? window.fmoProgramaPrincipal(f, D.projects) : null;

@@ -43,7 +43,7 @@
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // Color del programa (brand.js) para la barrita de cada asignación; verde si no hay.
-  const sinTildes = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const sinTildes = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const colorPrograma = p => {
     const M = ((window.FMO_BRAND || {}).programas) || {};
     const k = Object.keys(M).find(x => sinTildes(x) === sinTildes(p));

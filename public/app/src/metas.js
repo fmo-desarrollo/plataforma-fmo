@@ -260,7 +260,7 @@ function MetasView({
 }) {
   const puedeEditar = role === 'admin'; // registro de eventos
   // Editar la meta misma: solo la cuenta principal (FMO_ELIMINADOR); el servidor lo exige igual.
-  const puedeEditarMetas = puedeEditar && !!(window.fmoPuedeEliminar && window.fmoPuedeEliminar());
+  const puedeEditarMetas = puedeEditar && !!(window.fmoEsCuentaPrincipal && window.fmoEsCuentaPrincipal());
   const [edits, setEdits] = React.useState(metasCargarEdits);
   const [editId, setEditId] = React.useState(null);
   const metas = React.useMemo(() => (window.METAS_2026 || []).map(m => edits[m.id] ? {

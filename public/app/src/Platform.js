@@ -107,7 +107,7 @@ function buscarUsuario(login) {
 
 /* Secciones que ve cada nivel (Inicio siempre). Niveles desde el 15-10-2026:
    junta = solo dashboards; direccion = todo sin editar; admin = todo y edita
-   (usuarios, eliminar y respaldos: solo FMO_ELIMINADOR); coord = todo, edita
+   (eliminar y usuarios: FMO_GESTORES; correos, respaldos y editar metas: solo FMO_ELIMINADOR); coord = todo, edita
    solo horarios y asignaciones; prof = Inicio, panorama operativo y su reporte. */
 const ACCESS = {
   admin: {
@@ -137,8 +137,9 @@ const ACCESS = {
 };
 function canAccess(role, module, section) {
   if (module === 'home') return true;
-  // Administración (Usuarios): solo la cuenta principal (FMO_ELIMINADOR).
-  if (module === 'adm') return role === 'admin' && !!(window.fmoPuedeEliminar && window.fmoPuedeEliminar());
+  // Administración: Usuarios para los gestores (cuenta principal y Sergio);
+  // Correos solo para la cuenta principal (FMO_ELIMINADOR).
+  if (module === 'adm') return role === 'admin' && (section === 'correos' ? !!(window.fmoEsCuentaPrincipal && window.fmoEsCuentaPrincipal()) : !!(window.fmoPuedeGestionarUsuarios && window.fmoPuedeGestionarUsuarios()));
   const a = (ACCESS[role] || {})[module];
   if (!a) return false;
   if (a === '*') return true;
@@ -595,7 +596,7 @@ function PlatformSidebar({
     id: 'adm:usuarios',
     label: 'Usuarios',
     icon: 'people'
-  }, 'var(--purple)'), !collapsed.adm && renderItem({
+  }, 'var(--purple)'), !collapsed.adm && canAccess(role, 'adm', 'correos') && renderItem({
     id: 'adm:correos',
     label: 'Correos',
     icon: 'send'
@@ -1556,7 +1557,7 @@ function Platform() {
   }, /*#__PURE__*/React.createElement(Icon, {
     name: theme === 'light' ? 'moon' : 'sun',
     size: 16
-  })), role === 'admin' && window.fmoPuedeEliminar && window.fmoPuedeEliminar() && /*#__PURE__*/React.createElement(RespaldoDatos, null), identity && /*#__PURE__*/React.createElement(NotifBell, {
+  })), role === 'admin' && window.fmoEsCuentaPrincipal && window.fmoEsCuentaPrincipal() && /*#__PURE__*/React.createElement(RespaldoDatos, null), identity && /*#__PURE__*/React.createElement(NotifBell, {
     notifs: (fullData.notifs || {})[identity] || [],
     onRead: markNotifsRead
   }), /*#__PURE__*/React.createElement("div", {

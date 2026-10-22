@@ -1,7 +1,7 @@
 // PUT /api/datos/:clave — guarda una clave si la versión base coincide
 // (evita pisar lo que otra persona guardó entre tanto). Cada versión queda en
 // el historial para poder restaurar.
-import { json, identidad, ESCRITURA, CLAVES_VALIDAS, CLAVE_USUARIOS, ELIMINADOR, validarUsuarios, cambioPermitido, CLAVE_PLANTILLAS, validarPlantillas, CLAVE_METAS } from '../../_lib.js';
+import { json, identidad, ESCRITURA, CLAVES_VALIDAS, CLAVE_USUARIOS, ELIMINADOR, GESTORES, validarUsuarios, cambioPermitido, CLAVE_PLANTILLAS, validarPlantillas, CLAVE_METAS } from '../../_lib.js';
 
 export async function onRequestPut({ request, env, params }) {
   const yo = await identidad(request, env);
@@ -14,9 +14,9 @@ export async function onRequestPut({ request, env, params }) {
   try { body = await request.json(); } catch (e) { return json({ error: 'cuerpo inválido' }, 400); }
   const { valor, base } = body || {};
   if (typeof valor !== 'string' || valor.length > 1800000) return json({ error: 'valor inválido' }, 400);
-  // La lista de usuarios solo la cambia la cuenta de administración principal.
-  if (clave === CLAVE_USUARIOS) {
-    if (yo.correo !== ELIMINADOR) return json({ error: 'sin permiso de edición' }, 403);
+  // La lista de usuarios la cambian los gestores; la cuenta principal no se modifica (validarUsuarios).
+  if (clave === CLAVE_USUARIOS) { // Usuarios: los gestores (cuenta principal y Sergio)
+    if (!GESTORES.includes(yo.correo)) return json({ error: 'sin permiso de edición' }, 403);
     const problema = validarUsuarios(valor);
     if (problema) return json({ error: problema }, 400);
   }

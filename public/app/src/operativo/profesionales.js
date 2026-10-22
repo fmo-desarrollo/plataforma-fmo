@@ -178,7 +178,7 @@ function Profesionales({
       ...d,
       projects: (d.projects || []).map(p => {
         if (p.id !== asigId) return p;
-        const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+        const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
         const ps = String(p.persona || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
         const persona = ps.some(x => nk(x) === nk(profName)) ? p.persona : ps.length ? p.persona + ' y ' + profName : profName;
         return {
