@@ -36,6 +36,10 @@ function AsignacionesDeProyecto({
     return MAP[p.proyecto] !== undefined ? MAP[p.proyecto] : null;
   }
   const filas = (data.projects || []).filter(p => formalFor(p) === proyecto.name);
+  // Una asignación nueva vive solo en el borrador hasta que se guarda: antes se
+  // guardaba vacía al pulsar «Agregar» y, si se salía sin Guardar ni Cancelar,
+  // quedaba para siempre (contaba en Municipios sin institución).
+  const filasVista = nuevoId && draft && draft.id === nuevoId ? [draft, ...filas] : filas;
   function commit(mut) {
     setData(d => ({
       ...d,
@@ -43,10 +47,7 @@ function AsignacionesDeProyecto({
     }));
   }
   function startEdit(p) {
-    if (nuevoId && nuevoId !== p.id) {
-      commit(list => list.filter(x => x.id !== nuevoId));
-      setNuevoId(null);
-    }
+    if (nuevoId && nuevoId !== p.id) setNuevoId(null);
     setCalAbierto(false);
     setEditId(p.id);
     setDraft({
@@ -54,8 +55,6 @@ function AsignacionesDeProyecto({
     });
   }
   function cancelEdit() {
-    // Una fila recién creada y no guardada se descarta al cancelar.
-    if (nuevoId) commit(list => list.filter(x => x.id !== nuevoId));
     setNuevoId(null);
     setEditId(null);
     setDraft(null);
@@ -73,7 +72,7 @@ function AsignacionesDeProyecto({
       estudiantes: Number(draft.estudiantes) || 0,
       estado: ESTADOS.includes(draft.estado) ? draft.estado : ESTADOS[0]
     };
-    commit(list => list.map(x => x.id === draft.id ? limpio : x));
+    commit(list => list.some(x => x.id === draft.id) ? list.map(x => x.id === draft.id ? limpio : x) : [limpio, ...list]);
     // Una asignación nueva estrena de una vez su renglón en la parrilla de
     // asistencia (si esa institución + programa aún no lo tiene), para no
     // tener que darla de alta dos veces.
@@ -112,7 +111,6 @@ function AsignacionesDeProyecto({
       persona: '',
       estado: ESTADOS[0]
     };
-    commit(list => [nueva, ...list]);
     setCalAbierto(false);
     setNuevoId(id);
     setEditId(id);
@@ -123,7 +121,7 @@ function AsignacionesDeProyecto({
     if (p.nombre || p.institucion) {
       if (!confirm(`¿Eliminar la asignación "${p.nombre || p.institucion}"?`)) return;
     }
-    commit(list => list.filter(x => x.id !== p.id));
+    if (p.id !== nuevoId) commit(list => list.filter(x => x.id !== p.id));
     if (editId === p.id) {
       setNuevoId(null);
       setEditId(null);
@@ -159,7 +157,7 @@ function AsignacionesDeProyecto({
   }, sinAsignar, " sin profesional")), isAdmin && /*#__PURE__*/React.createElement("button", {
     className: "pa-add",
     onClick: addFila
-  }, /*#__PURE__*/React.createElement(MOIcon.plus, null), " Agregar asignaci\xF3n")), filas.length === 0 ? /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(MOIcon.plus, null), " Agregar asignaci\xF3n")), filasVista.length === 0 ? /*#__PURE__*/React.createElement("div", {
     className: "muted small"
   }, "Este proyecto a\xFAn no tiene asignaciones operativas.") : /*#__PURE__*/React.createElement("div", {
     className: "pa-scroll"
@@ -167,7 +165,7 @@ function AsignacionesDeProyecto({
     className: "pa-table"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Nombre de la asignaci\xF3n"), /*#__PURE__*/React.createElement("th", null, "Programa"), /*#__PURE__*/React.createElement("th", null, "Instituci\xF3n"), /*#__PURE__*/React.createElement("th", null, "Municipio"), /*#__PURE__*/React.createElement("th", null, "Formato"), /*#__PURE__*/React.createElement("th", null, "Modalidad"), /*#__PURE__*/React.createElement("th", null, "Profesional"), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "Cob."), /*#__PURE__*/React.createElement("th", null, "Estado"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, filas.map(p => editId === p.id ? /*#__PURE__*/React.createElement(React.Fragment, {
+  }, "Cob."), /*#__PURE__*/React.createElement("th", null, "Estado"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, filasVista.map(p => editId === p.id ? /*#__PURE__*/React.createElement(React.Fragment, {
     key: p.id
   }, /*#__PURE__*/React.createElement("tr", {
     className: "pa-editing"

@@ -16,7 +16,10 @@ function ProfesionalesDashboard({
 }) {
   const JORNADA = window.JORNADA_SEMANAL || 42;
   const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  const personas = s => String(s || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
+  const personas = s => window.personasDeAsignacion({
+    persona: s
+  }); // regla única (data.jsx)
+
   const m = React.useMemo(() => {
     const projects = data.projects || [];
     const D = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA || {

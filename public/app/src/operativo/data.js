@@ -3032,13 +3032,53 @@ Object.assign(window, {
   muniDisplayName,
   municipiosDisponibles
 });
-function computeStats(projects, personas) {
+
+// Cobertura planeada de una asignación, separada: `estudiantes` suele traer
+// primaria + secundaria + docentes. Docentes no son estudiantes (TeachLabs, HSE).
+function coberturaAsignacion(p) {
+  const doc = +p.docentes || 0;
+  const est = (+p.primaria || 0) + (+p.secundaria || 0) || Math.max(0, (+p.estudiantes || 0) - doc);
+  return {
+    estudiantes: est,
+    docentes: doc
+  };
+}
+window.coberturaAsignacion = coberturaAsignacion;
+
+/* Profesionales: UNA sola regla para todo el sitio (22-10-2026).
+   · personasDeAsignacion: nombres reales del campo «persona» (separa «A y B»,
+     descarta «A definir», «Sin asignar»…).
+   · programasDeProfesional: programas de su ficha + los de sus asignaciones
+     vigentes (no cerradas y dentro de las fechas del proyecto).
+   Antes Programas contaba el texto crudo de todas las asignaciones (incluidas
+   las cerradas, «A y B» como una sola persona) y no coincidía con Profesionales. */
+const nkPers = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+function personasDeAsignacion(p) {
+  return String(p && p.persona || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(x => x && !/^(a|por) definir$|^sin (asignar|responsable)$|^pendiente$/.test(nkPers(x)));
+}
+function asignacionVigenteHoy(p) {
+  return window.asignacionVigente ? window.asignacionVigente(p, new Date()) : p.estado !== 'Cerrado';
+}
+function programasDeProfesional(prof, projects) {
+  const n = nkPers(prof.nombre);
+  const vig = (projects || []).filter(a => asignacionVigenteHoy(a) && personasDeAsignacion(a).some(x => nkPers(x) === n));
+  return [...new Set([...(prof.programas || []), ...vig.map(a => a.programa)].filter(Boolean))];
+}
+Object.assign(window, {
+  personasDeAsignacion,
+  programasDeProfesional,
+  asignacionVigenteHoy
+});
+function computeStats(todas, personas) {
+  // 22-10-2026: la operación cuenta solo asignaciones vigentes (no cerradas y
+  // dentro de las fechas del proyecto), igual que Profesionales y la agenda.
+  const projects = (todas || []).filter(asignacionVigenteHoy);
   const programs = {};
   const munis = {};
   const institutions = new Set();
   const MAP = window.PARRILLA_TO_FORMAL || {};
   // Nombre del proyecto formalizado al que pertenece una fila de la parrilla.
-  const formalOf = p => MAP[p.proyecto] || p.proyecto || null;
+  const formalOf = p => (window.asisFormalDeAsignacion ? window.asisFormalDeAsignacion(p) : MAP[p.proyecto] || p.proyecto) || null;
   projects.forEach(p => {
     if (!programs[p.programa]) programs[p.programa] = {
       nombre: p.programa,
@@ -3048,6 +3088,8 @@ function computeStats(projects, personas) {
       municipios: new Set(),
       aliados: new Set(),
       estudiantes: 0,
+      soloEstudiantes: 0,
+      docentes: 0,
       profesionales: new Set(),
       horas: 0
     };
@@ -3058,7 +3100,9 @@ function computeStats(projects, personas) {
     g.municipios.add(p.municipio);
     g.aliados.add(p.aliado);
     g.estudiantes += p.estudiantes;
-    if (p.persona) g.profesionales.add(p.persona);
+    const cob = coberturaAsignacion(p);
+    g.soloEstudiantes += cob.estudiantes;
+    g.docentes += cob.docentes;
     institutions.add(`${p.municipio}::${p.institucion}`);
     if (!munis[p.municipio]) munis[p.municipio] = {
       nombre: p.municipio,
@@ -3067,24 +3111,35 @@ function computeStats(projects, personas) {
       proyectosSet: new Set(),
       programas: new Set(),
       profesionales: new Set(),
-      estudiantes: 0
+      estudiantes: 0,
+      soloEstudiantes: 0,
+      docentes: 0
     };
     const m = munis[p.municipio];
     m.instituciones.add(p.institucion);
     m.asignaciones++;
     if (formalOf(p)) m.proyectosSet.add(formalOf(p));
     m.programas.add(p.programa);
-    if (p.persona) m.profesionales.add(p.persona);
+    if (asignacionVigenteHoy(p)) personasDeAsignacion(p).forEach(n => m.profesionales.add(n));
     m.estudiantes += p.estudiantes;
+    m.soloEstudiantes += cob.estudiantes;
+    m.docentes += cob.docentes;
   });
+
+  // Profesionales por programa: fichas monitoreadas con ese programa (misma
+  // regla que el filtro de Profesionales).
+  const monit = p => window.esProfesionalMonitoreado ? window.esProfesionalMonitoreado(p) : !isCoordinatorRole(p.rol);
+  (personas || []).filter(monit).forEach(prof => programasDeProfesional(prof, projects).forEach(pr => {
+    if (programs[pr]) programs[pr].profesionales.add(prof.nombre);
+  }));
   return {
     totalProgramas: Object.keys(programs).length,
     // Total institucional de proyectos formalizados (19), no el conteo de filas.
-    totalProyectos: (window.PROYECTOS_2026 || []).length,
+    totalProyectos: ((window.__FMO_OPDATA || {}).formalProjects || window.PROYECTOS_2026 || []).length,
     totalAsignaciones: projects.length,
     totalMunicipios: Object.keys(munis).length,
     totalInstituciones: institutions.size,
-    totalProfesionales: personas.length,
+    totalProfesionales: (personas || []).filter(monit).length,
     totalEstudiantes: projects.reduce((s, p) => s + p.estudiantes, 0),
     programs: Object.values(programs).map(p => ({
       ...p,
@@ -3109,7 +3164,8 @@ function computeStats(projects, personas) {
 // Synthesized weekly schedule per professional (5 days × 12 slots 7am-7pm)
 function buildWeekSchedule(prof, projects) {
   // projects assigned to this person
-  const mine = projects.filter(p => p.persona && p.persona.includes(prof.nombre.split(' ')[0]) && (!window.asignacionVigente || window.asignacionVigente(p, new Date())));
+  // Nombre completo, sin tildes (antes: nombre de pila, mezclaba a dos «Jorge»).
+  const mine = projects.filter(p => personasDeAsignacion(p).some(x => nkPers(x) === nkPers(prof.nombre)) && (!window.asignacionVigente || window.asignacionVigente(p, new Date())));
   const days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
   const week = days.map(d => ({
     day: d,

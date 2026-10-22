@@ -64,7 +64,11 @@ function Programas({
     });
     const MAPF = window.PARRILLA_TO_FORMAL || {};
     const top = o => o ? Object.entries(o).sort((a, b) => b[1] - a[1])[0][0] : null;
+    // Primero la regla de Municipios (asignaciones vinculadas al renglón);
+    // la heurística por institución/proyecto queda de respaldo. 22-10-2026.
     const muniDe = r => {
+      const vinc = window.asisMunicipioDe ? window.asisMunicipioDe(r, A.records.indexOf(r)) : '';
+      if (vinc) return vinc;
       const ie = limpiaIE(r.institucion);
       return muniPorClave[clave(ie, r.programa)] || muniPorIE[clave(ie, '')] || top(muniPorProy[nk(r.proyectoFormal)]) || top(muniPorProy[nk(r.proyecto)]) || top(muniPorProy[nk(MAPF[r.proyecto])]) || 'Sin municipio';
     };
@@ -214,8 +218,14 @@ function Programas({
     color: meta.color
   }), /*#__PURE__*/React.createElement(StatBlock, {
     label: "Estudiantes",
-    value: sel.estudiantes,
-    color: meta.color
+    value: sel.soloEstudiantes,
+    color: meta.color,
+    sub: "Cobertura planeada"
+  }), /*#__PURE__*/React.createElement(StatBlock, {
+    label: "Docentes",
+    value: sel.docentes,
+    color: meta.color,
+    sub: "Cobertura planeada"
   })), /*#__PURE__*/React.createElement("div", {
     className: "grid g-side",
     style: {
@@ -362,7 +372,8 @@ function Programas({
       gap: 6
     }
   }, sel.profesionales.map(p => {
-    const prof = data.profesionales.find(x => x.nombre.split(' ')[0] === p.split(' ')[0]);
+    const prof = data.profesionales.find(x => x.nombre === p);
+    const nAsig = data.projects.filter(x => x.programa === sel.nombre && window.asignacionVigenteHoy(x) && window.personasDeAsignacion(x).includes(p)).length;
     return /*#__PURE__*/React.createElement("div", {
       key: p,
       style: {
@@ -387,8 +398,9 @@ function Programas({
     }, p), /*#__PURE__*/React.createElement("div", {
       className: "muted small"
     }, prof?.rol || '—')), /*#__PURE__*/React.createElement("span", {
-      className: "badge"
-    }, data.projects.filter(x => x.programa === sel.nombre && x.persona && x.persona.includes(p.split(' ')[0])).length, " proy"));
+      className: "badge",
+      title: "Asignaciones vigentes de este programa"
+    }, nAsig, " asig."));
   }))), /*#__PURE__*/React.createElement("div", {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {

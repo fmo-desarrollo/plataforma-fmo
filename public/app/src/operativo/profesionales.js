@@ -248,10 +248,8 @@ function Profesionales({
   /* Programas de una persona: los de su ficha + los de sus asignaciones
      vigentes. El filtro por programa aplica a las dos pestañas. */
   const nkP = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  const progsDe = p => {
-    const vig = (data.projects || []).filter(a => a.persona && String(a.persona).split(/\s+y\s+|\s+-\s+|,|\//i).some(x => nkP(x) === nkP(p.nombre)) && (!window.asignacionVigente || window.asignacionVigente(a, new Date(), data.formalProjects)));
-    return [...new Set([...(p.programas || []), ...vig.map(a => a.programa)].filter(Boolean))];
-  };
+  // Misma regla que Programas (window.programasDeProfesional, data.jsx).
+  const progsDe = p => window.programasDeProfesional(p, data.projects);
   const programasEquipo = [...new Set(docentes.flatMap(progsDe))].sort((a, b) => Object.keys(PROGRAM_META).indexOf(a) - Object.keys(PROGRAM_META).indexOf(b));
   const enPrograma = p => !progFiltro || progsDe(p).includes(progFiltro);
   const docentesF = docentes.filter(enPrograma);
@@ -491,7 +489,8 @@ function CoordinatorDetail({
     if (o) objs[o.id] = o;
   });
   const objList = Object.values(objs);
-  const mine = projects.filter(p => p.persona && p.persona.includes(prof.nombre.split(' ')[0]));
+  const nkC = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const mine = projects.filter(p => window.personasDeAsignacion(p).some(x => nkC(x) === nkC(prof.nombre)));
   return /*#__PURE__*/React.createElement("div", {
     className: "grid g-2",
     style: {

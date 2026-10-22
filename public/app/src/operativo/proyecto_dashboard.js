@@ -250,13 +250,142 @@ function PdpEntregables({
     onClick: grabar
   }, /*#__PURE__*/React.createElement(MOIcon.check, null), " Guardar"))));
 }
+
+/* Horario de la semana (solo lectura): días en columnas, horas en filas y cada
+   sesión como bloque del color de su programa. Las sesiones que se cruzan en
+   el mismo día se reparten el ancho. Lo usan el Dashboard de proyectos y
+   Municipios. `extra(s)` = línea adicional del bloque (p. ej. el proyecto). */
+function HorarioSemana({
+  sesiones,
+  lunes,
+  extra
+}) {
+  const PM = window.PROGRAM_META || {};
+  const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const PX = 46; // alto de una hora
+  const hora = h => {
+    const H = Math.floor(h),
+      m = Math.round((h - H) * 60);
+    return (H > 12 ? H - 12 : H) + (m ? ':' + String(m).padStart(2, '0') : '') + (H >= 12 ? ' pm' : ' am');
+  };
+  const conHora = sesiones.filter(s => s.start != null && s.end != null && s.day >= 0 && s.day < 6);
+  const sinHora = sesiones.filter(s => !conHora.includes(s));
+  const h0 = Math.min(7, ...conHora.map(s => Math.floor(s.start)));
+  const h1 = Math.max(17, ...conHora.map(s => Math.ceil(s.end)));
+  const fechaDia = d => {
+    if (!lunes) return '';
+    const x = new Date(lunes);
+    x.setDate(x.getDate() + d);
+    return x.toLocaleDateString('es-CO', {
+      day: 'numeric',
+      month: 'short'
+    });
+  };
+  // Carriles por día: cada sesión toma el primer carril libre; el ancho se
+  // divide entre los carriles del grupo de sesiones que se cruzan.
+  const porDia = DIAS.map((_, d) => {
+    const ss = conHora.filter(s => s.day === d).sort((a, b) => a.start - b.start || b.end - a.end);
+    const out = [];
+    let grupo = [],
+      finGrupo = -1;
+    const cerrar = () => {
+      const n = Math.max(1, ...grupo.map(g => g.carril + 1));
+      grupo.forEach(g => {
+        g.n = n;
+        out.push(g);
+      });
+      grupo = [];
+    };
+    ss.forEach(s => {
+      if (s.start >= finGrupo && grupo.length) cerrar();
+      const ocupados = grupo.filter(g => g.s.end > s.start).map(g => g.carril);
+      let c = 0;
+      while (ocupados.includes(c)) c++;
+      grupo.push({
+        s,
+        carril: c
+      });
+      finGrupo = Math.max(finGrupo, s.end);
+    });
+    if (grupo.length) cerrar();
+    return out;
+  });
+  const bloque = (s, estilo) => {
+    const det = [s.asig && s.asig.nombre && s.asig.nombre !== s.institucion ? s.asig.nombre : '', s.personas.join(', ') || 'sin responsable', extra ? extra(s) : ''].filter(Boolean);
+    const titulo = [s.programa, s.institucion, ...det, s.start != null ? `${hora(s.start)} – ${hora(s.end)}` : 'Hora por confirmar', s.municipio, s.estimado ? 'Franja estimada: el horario no trae hora exacta' : ''].filter(Boolean).join('\n');
+    return /*#__PURE__*/React.createElement("div", {
+      className: 'hsem-blq' + (s.estimado ? ' est' : ''),
+      style: {
+        ...estilo,
+        '--c': (PM[s.programa] || {}).color || '#7b2cbf'
+      },
+      title: titulo
+    }, /*#__PURE__*/React.createElement("b", null, s.institucion || s.programa), s.start != null && /*#__PURE__*/React.createElement("span", null, hora(s.start), " \u2013 ", hora(s.end), s.estimado ? ' *' : ''), det.map((x, i) => /*#__PURE__*/React.createElement("span", {
+      key: i
+    }, x)));
+  };
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "hsem-wrap"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "hsem",
+    style: {
+      '--hsem-h': PX + 'px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "hsem-hd"
+  }), DIAS.map((d, i) => /*#__PURE__*/React.createElement("div", {
+    key: d,
+    className: "hsem-hd"
+  }, d, /*#__PURE__*/React.createElement("small", null, fechaDia(i)))), /*#__PURE__*/React.createElement("div", {
+    className: "hsem-horas",
+    style: {
+      height: (h1 - h0) * PX
+    }
+  }, Array.from({
+    length: h1 - h0
+  }, (_, i) => i > 0 && /*#__PURE__*/React.createElement("span", {
+    key: i,
+    style: {
+      top: i * PX
+    }
+  }, hora(h0 + i)))), porDia.map((lista, d) => /*#__PURE__*/React.createElement("div", {
+    key: d,
+    className: "hsem-dia",
+    style: {
+      height: (h1 - h0) * PX
+    }
+  }, lista.map(({
+    s,
+    carril,
+    n
+  }, i) => /*#__PURE__*/React.createElement(React.Fragment, {
+    key: i
+  }, bloque(s, {
+    top: (s.start - h0) * PX + 1,
+    height: Math.max(22, (s.end - s.start) * PX - 3),
+    left: `calc(${carril * 100 / n}% + 2px)`,
+    width: `calc(${100 / n}% - 4px)`
+  }))))))), sinHora.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "small muted",
+    style: {
+      marginTop: 8
+    }
+  }, "Sin hora definida esta semana:"), /*#__PURE__*/React.createElement("div", {
+    className: "hsem-sinhora"
+  }, sinHora.map((s, i) => /*#__PURE__*/React.createElement(React.Fragment, {
+    key: i
+  }, bloque(s, {}))))));
+}
+window.HorarioSemana = HorarioSemana;
 function ProyectoDashboard({
   data,
   setData,
   role
 }) {
   const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-  const personas = s => String(s || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
+  const personas = s => window.personasDeAsignacion({
+    persona: s
+  }); // regla única (data.jsx)
   const formales = data.formalProjects || window.PROYECTOS_2026 || [];
   const asigs = data.projects || [];
   const formalDe = p => (window.asisFormalDeAsignacion ? window.asisFormalDeAsignacion(p) : p.proyecto) || '';
@@ -708,30 +837,11 @@ function ProyectoDashboard({
   }, "Semana siguiente \u203A"), /*#__PURE__*/React.createElement("button", {
     className: "btn sm ghost",
     onClick: () => setSemana(window.mondayOf(new Date()))
-  }, "Esta semana")), sesiones.length ? /*#__PURE__*/React.createElement("div", {
-    style: {
-      overflowX: 'auto'
-    }
-  }, /*#__PURE__*/React.createElement("table", {
-    className: "table"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "D\xEDa"), /*#__PURE__*/React.createElement("th", null, "Hora"), /*#__PURE__*/React.createElement("th", null, "Programa"), /*#__PURE__*/React.createElement("th", null, "Instituci\xF3n"), /*#__PURE__*/React.createElement("th", null, "Grupo"), /*#__PURE__*/React.createElement("th", null, "Municipio"), /*#__PURE__*/React.createElement("th", null, "Profesional"))), /*#__PURE__*/React.createElement("tbody", null, sesiones.map((s, i) => /*#__PURE__*/React.createElement("tr", {
-    key: i
-  }, /*#__PURE__*/React.createElement("td", null, DIAS[s.day]), /*#__PURE__*/React.createElement("td", {
-    className: "mono small"
-  }, s.start != null ? `${hora(s.start)} – ${hora(s.end)}` : 'Por confirmar', s.estimado ? ' *' : ''), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("span", {
-    className: "att-vdot",
-    style: {
-      background: (PM[s.programa] || {}).color || '#7b2cbf'
-    }
-  }), s.programa), /*#__PURE__*/React.createElement("td", null, s.institucion), /*#__PURE__*/React.createElement("td", {
-    className: "small muted"
-  }, s.asig && (s.asig.nombre || s.asig.formato) || '—'), /*#__PURE__*/React.createElement("td", {
-    className: "small"
-  }, s.municipio || '—'), /*#__PURE__*/React.createElement("td", {
-    className: "small"
-  }, s.personas.join(', ') || /*#__PURE__*/React.createElement("span", {
-    className: "subtle"
-  }, "sin responsable"))))))) : /*#__PURE__*/React.createElement("div", {
+  }, "Esta semana")), sesiones.length ? /*#__PURE__*/React.createElement(HorarioSemana, {
+    sesiones: sesiones,
+    lunes: semana,
+    extra: s => (P.municipios || []).length > 1 ? s.municipio : ''
+  }) : /*#__PURE__*/React.createElement("div", {
     className: "empty",
     style: {
       padding: '18px 10px'

@@ -368,7 +368,7 @@ function Home({
       marginTop: 10
     }
   }, "+ ", alerts.pendCount - 4, " proyectos m\xE1s sin horario / por definir"))), window.ASISTENCIA_DATA && (() => {
-    const D = window.ASISTENCIA_DATA;
+    const D = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA; // con las ediciones de la app
     const PM = window.PROGRAM_META || {};
     const groups = {};
     D.records.forEach(r => {

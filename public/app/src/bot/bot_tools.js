@@ -467,17 +467,18 @@ function botConsultarHorarioProfesional(input) {
     porProyecto[k] = (porProyecto[k] || 0) + Math.max(0, s.end - s.start);
   });
 
-  // Misma cifra del Dashboard operativo (carga por rol + 0,4 h por proyecto),
-  // para que el bot no contradiga la alerta de las 42 h.
+  // Misma cifra de Profesionales y del Dashboard de proyectos (cargaProfesionales:
+  // horas de formación de la semana + estimación de las asignaciones sin horario
+  // legible), para que el bot no contradiga la alerta de las 42 h. 22-10-2026.
   const JORNADA = window.JORNADA_SEMANAL || 42;
   let cargaRol = null;
-  try { cargaRol = Object.values(window.defaultHoursFor(prof.rol)).reduce((s, v) => s + v, 0) + (prof.proyectos || []).length * 0.4; } catch (e) {}
+  try { const c = window.cargaProfesionales(OP, monday)[prof.nombre]; cargaRol = c ? c.horas : 0; } catch (e) {}
   return JSON.stringify({
     encontrado: true,
     carga_total_estimada_por_rol_horas: cargaRol != null ? Math.round(cargaRol * 10) / 10 : undefined,
     jornada_legal_semanal_horas: JORNADA,
     exceso_sobre_jornada_legal_horas: cargaRol != null ? Math.max(0, Math.round((cargaRol - JORNADA) * 10) / 10) : undefined,
-    nota_carga: 'carga_semanal_horas = solo las horas en bloques del horario (sesiones). carga_total_estimada_por_rol_horas = carga completa del cargo (sesiones + preparación, desplazamientos y tareas del rol), que es la que usa el Dashboard frente al límite legal de 42 h/semana (Ley 2101 de 2021). Para preguntas sobre el límite legal usa la carga total estimada.',
+    nota_carga: 'carga_semanal_horas = solo las horas en bloques del horario (sesiones). carga_total_estimada_por_rol_horas = carga semanal de formación que muestra Profesionales (sesiones del calendario o del horario de sus asignaciones vigentes + estimación por formato de las que no tienen horario legible), la que se compara con el límite legal de 42 h/semana (Ley 2101 de 2021). Para preguntas sobre el límite legal usa la carga total estimada.',
     profesional: { nombre: prof.nombre, rol: prof.rol, residencia: prof.residencia, programas: prof.programas || [], municipios: prof.municipios || [] },
     semana_consultada: semana,
     semana_rango: window.fmtWeekRange(monday),

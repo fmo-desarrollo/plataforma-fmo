@@ -133,7 +133,27 @@
   window.asisProfesionalesDe = function (r, i) {
     const V = window.asisVinculos();
     const id = window.asisRecordId ? window.asisRecordId(r, i) : String(i);
-    return [...new Set((V.deRegistro.get(id) || []).map(p => p.persona).filter(Boolean))];
+    // Personas reales («A y B» son dos; «A definir» ninguna) de las asignaciones
+    // vigentes del renglón; si todas cerraron, las de las cerradas (historial).
+    const ps = V.deRegistro.get(id) || [];
+    const vig = ps.filter(p => window.asignacionVigenteHoy ? window.asignacionVigenteHoy(p) : p.estado !== 'Cerrado');
+    const nombres = p => window.personasDeAsignacion ? window.personasDeAsignacion(p) : [p.persona].filter(Boolean);
+    return [...new Set((vig.length ? vig : ps).flatMap(nombres))];
+  };
+
+  /* Municipio de un renglón de asistencia (la parrilla no lo trae): el de sus
+     asignaciones vinculadas; si no tiene, el del proyecto cuando es uno solo. */
+  window.asisMunicipioDe = function (r, i) {
+    const V = window.asisVinculos();
+    const id = window.asisRecordId ? window.asisRecordId(r, i) : String(i);
+    const cuenta = {};
+    (V.deRegistro.get(id) || []).forEach(p => { if (p.municipio) cuenta[p.municipio] = (cuenta[p.municipio] || 0) + 1; });
+    const m = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0];
+    if (m) return m;
+    const fr = nk(window.asisFormalDeRegistro(r));
+    const ficha = (((window.__FMO_OPDATA || {}).formalProjects) || window.PROYECTOS_2026 || []).find(p => nk(p.name) === fr);
+    const ms = (ficha && ficha.municipios) || [];
+    return ms.length === 1 ? ms[0] : '';
   };
 
   const formatoDeActividad = (a, formal) => {

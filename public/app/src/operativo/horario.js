@@ -13,7 +13,9 @@ window.fmoAsignacionDeBloque = function (slot, prof, projects) {
   const P = projects || [];
   if (slot.asigId) return P.find(p => p.id === slot.asigId) || null;
   const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
-  const personas = s => String(s || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
+  const personas = s => window.personasDeAsignacion({
+    persona: s
+  }); // regla única (data.jsx)
   const partes = String(slot.label || '').split(' · ').map(x => x.trim()).filter(Boolean);
   const lugar = partes[0] || '';
   const mismoLugar = p => window.asisMismoLugar ? window.asisMismoLugar(p.institucion, lugar) : nk(p.institucion) === nk(lugar);
@@ -376,7 +378,9 @@ function SlotModal({
   todas
 }) {
   const nk = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  const personas = s => String(s || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
+  const personas = s => window.personasDeAsignacion({
+    persona: s
+  }); // regla única (data.jsx)
   const formalDe = p => (window.asisFormalDeAsignacion ? window.asisFormalDeAsignacion(p) : p.proyectoFormal || p.proyecto) || '';
   // Bloques creados antes de «Asignar a» no traen vínculo: se sugiere la asignación
   // que corresponde (fmoAsignacionDeBloque); al guardar queda vinculada.

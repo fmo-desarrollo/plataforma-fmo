@@ -310,7 +310,7 @@ function MetasView({
     return (window.PROYECTOS_2026 || []).length;
   }
   function coberturaMax() {
-    const A = window.ASISTENCIA_DATA;
+    const A = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA;
     if (!A) return 0;
     let mx = 0;
     A.weekLabels.forEach((_, i) => {

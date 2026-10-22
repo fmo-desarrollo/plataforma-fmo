@@ -1011,3 +1011,19 @@
 /* Horarios: línea a la media hora en cada fila (6:00–19:00). */
 .mo-scope .wsch-cell::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--line-2, rgba(0, 0, 0, .09)); pointer-events: none; }
 .mo-scope .wsch-cell.occupied::before { display: none; }
+
+/* ===== Horario semanal de solo lectura (Dashboard de proyectos, Municipios) · 22-10-2026 ===== */
+.mo-scope .hsem-wrap{overflow-x:auto}
+.mo-scope .hsem{display:grid;grid-template-columns:44px repeat(6,minmax(120px,1fr));min-width:780px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.mo-scope .hsem-hd{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-muted);padding:7px 8px;border-bottom:1px solid var(--border);background:var(--bg-soft)}
+.mo-scope .hsem-hd small{display:block;font-weight:400;text-transform:none;letter-spacing:0}
+.mo-scope .hsem-horas{position:relative;border-right:1px solid var(--border)}
+.mo-scope .hsem-horas span{position:absolute;right:6px;font-size:10px;color:var(--fg-muted);transform:translateY(-50%)}
+.mo-scope .hsem-dia{position:relative;border-right:1px solid var(--border);background-image:linear-gradient(to bottom,var(--border) 1px,transparent 1px);background-size:100% var(--hsem-h)}
+.mo-scope .hsem-dia:last-child{border-right:0}
+.mo-scope .hsem-blq{position:absolute;border-radius:6px;padding:3px 6px;font-size:10.5px;line-height:1.25;overflow:hidden;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--bg-elev));color:var(--fg);cursor:default}
+.mo-scope .hsem-blq b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-scope .hsem-blq span{display:block;color:var(--fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-scope .hsem-blq.est{border-left-style:dashed}
+.mo-scope .hsem-sinhora{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mo-scope .hsem-sinhora .hsem-blq{position:static;min-width:160px}

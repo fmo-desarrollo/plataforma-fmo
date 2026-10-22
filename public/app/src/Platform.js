@@ -992,6 +992,11 @@ function Platform() {
         if (window.normalizarAsignacion) base.projects = base.projects.map(window.normalizarAsignacion);
         // 23-09-2026: los Clubes de Robótica de la Alcaldía de Medellín cerraron
         // tras la semana del 15-06. Se aplica una sola vez; después el estado se puede editar.
+        // 22-10-2026: «Agregar asignación» guardaba una fila vacía antes de
+        // Guardar; si se salía sin cancelar, quedaba (Inglés en Remedios y en
+        // Medellín) y contaba en Municipios. Ya no se crean; se descartan las
+        // que quedaron: sin nombre, institución, profesional ni horario.
+        base.projects = base.projects.filter(p => p.institucion || p.nombre || p.persona || p.horario || (p.registrosAsis || []).length);
         if (!base.__cierreMedellin0615) {
           base.projects = base.projects.map(p => p.proyecto === 'Clubes de Robótica de la Alcaldía de Medellín' ? {
             ...p,
@@ -1443,7 +1448,7 @@ function Platform() {
   }, [opData.projects]);
   const fullData = useMemoP(() => {
     const stats = window.computeStats(opData.projects, opData.profesionales);
-    const totalWeekly = opData.profesionales.length * (window.JORNADA_SEMANAL || 42);
+    const totalWeekly = stats.totalProfesionales * (window.JORNADA_SEMANAL || 42); // monitoreados
     const hoursByProgram = {};
     // Estimación de horas: escala con las asignaciones (filas de la parrilla),
     // no con el número de proyectos formalizados.
@@ -1529,7 +1534,7 @@ function Platform() {
     initiatives: initiatives.length,
     projects: opData.projects.length,
     formalProjects: (opData.formalProjects || window.PROYECTOS_2026 || []).length,
-    profesionales: opData.profesionales.length
+    profesionales: opData.profesionales.filter(window.esProfesionalMonitoreado).length
   };
   return /*#__PURE__*/React.createElement("div", {
     className: "pf-app"
@@ -1677,7 +1682,19 @@ function Platform() {
   }, /*#__PURE__*/React.createElement("div", {
     className: "pf-content"
   }, nav.section === 'usuarios' && /*#__PURE__*/React.createElement(UsuariosAdmin, {
-    profesionales: opData.profesionales
+    profesionales: opData.profesionales,
+    onAltaProfesional: ficha => setOpData(d => {
+      if ((d.profesionales || []).some(p => p.nombre === ficha.nombre)) return d;
+      const el = d.eliminados || {};
+      return {
+        ...d,
+        profesionales: [...(d.profesionales || []), ficha],
+        eliminados: {
+          ...el,
+          profesionales: (el.profesionales || []).filter(n => n !== ficha.nombre)
+        }
+      };
+    })
   }), nav.section === 'correos' && /*#__PURE__*/React.createElement(CorreosAdmin, null)))), /*#__PURE__*/React.createElement(PlatformTweaks, {
     onResetIni: resetIni
   }), /*#__PURE__*/React.createElement(BotAsistente, {

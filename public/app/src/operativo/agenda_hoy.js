@@ -59,7 +59,7 @@
     const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     return (!fi.inicio || fi.inicio <= iso) && (!fi.fin || fi.fin >= iso);
   };
-  const personas = s => String(s || '').split(/\s+y\s+|\s+-\s+|,|\//i).map(x => x.trim()).filter(Boolean);
+  const personas = s => window.personasDeAsignacion({ persona: s }); // regla única (data.jsx)
   const hoyISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
   /* alcance: 'dia' (solo `fecha`) o 'semana' (lunes a sábado de esa semana). */
@@ -116,11 +116,18 @@
         const lugar = p => window.asisMismoLugar ? window.asisMismoLugar(p.institucion, inst) : nk(p.institucion) === nk(inst);
         const mismoProg = p => nk(p.programa) === nk(sl.programa);
         const mismoMuni = p => !sl.municipio || !p.municipio || nk(p.municipio) === nk(sl.municipio);
-        // 1) su propia asignación; 2) misma institución y programa aunque la
-        // asignación aún no tenga profesional; 3) mismo programa y municipio.
-        const asig = projects.find(p => p.persona && personas(p.persona).some(x => nk(x) === nk(nombre)) && mismoProg(p) && lugar(p))
+        // 0) la del bloque (vinculada o por nombre del grupo, misma regla que el
+        // calendario); 1) su propia asignación; 2) misma institución y programa
+        // aunque la asignación aún no tenga profesional; 3) último recurso: mismo
+        // programa y municipio, solo en implementación y primero la suya
+        // (22-10-2026: antes tomaba la primera de la lista y un vacacional de
+        // TCREA sin fechas se quedaba con las horas de los viernes de Llano).
+        const suya = p => personas(p.persona).some(x => nk(x) === nk(nombre));
+        const asig = (window.fmoAsignacionDeBloque ? window.fmoAsignacionDeBloque(sl, { nombre }, projects) : null)
+          || projects.find(p => p.persona && suya(p) && mismoProg(p) && lugar(p))
           || projects.find(p => mismoProg(p) && lugar(p) && mismoMuni(p) && p.estado !== 'Cerrado')
-          || (sl.municipio ? projects.find(p => mismoProg(p) && p.municipio && nk(p.municipio) === nk(sl.municipio) && p.estado !== 'Cerrado') : null);
+          || (sl.municipio ? projects.filter(p => mismoProg(p) && p.municipio && nk(p.municipio) === nk(sl.municipio) && p.estado === 'En implementación')
+            .sort((a, b) => (suya(b) ? 1 : 0) - (suya(a) ? 1 : 0))[0] || null : null);
         sesiones.push({ day: sl.day, start: sl.start, end: sl.end, horas: Math.max(0, (sl.end || 0) - (sl.start || 0)), estimado: false,
           programa: sl.programa, institucion: asig ? asig.institucion : inst, municipio: sl.municipio || (asig && asig.municipio) || '',
           personas: [nombre], asig, fuente: 'calendario' });

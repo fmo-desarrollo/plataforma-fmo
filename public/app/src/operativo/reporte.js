@@ -490,7 +490,8 @@ function ReporteAsistencias({
   // (p. ej. dos "Jorge"), y además dejaba fuera las creadas desde el formulario
   // de proyecto si el nombre venía con otro espaciado.
   const norm = x => (x || '').toString().trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const asignaciones = (data.projects || []).filter(p => p.persona && norm(p.persona) === norm(prof));
+  // «Andrés Alzate y Liliana Velásquez»: el grupo compartido es de los dos.
+  const asignaciones = (data.projects || []).filter(p => window.personasDeAsignacion(p).some(x => norm(x) === norm(prof)));
   const [selId, setSelId] = React.useState('');
   const sel = asignaciones.find(a => a.id === selId) || asignaciones[0];
   const grupoId = sel ? sel.id : '';

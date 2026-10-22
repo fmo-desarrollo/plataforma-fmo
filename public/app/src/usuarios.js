@@ -29,7 +29,8 @@ const perfilLabel = id => (PERFILES_USUARIO.find(p => p.id === id) || {}).label 
 const correoValido = c => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
 const DOMINIO_EQUIPO = '@fundaorth.org';
 function UsuariosAdmin({
-  profesionales
+  profesionales,
+  onAltaProfesional
 }) {
   const KEY = window.FMO_USUARIOS_KEY;
   const ELIM = window.FMO_ELIMINADOR;
@@ -221,10 +222,22 @@ function UsuariosAdmin({
     onGuardar: u => {
       const nuevo = editar === 'nuevo';
       setEditar(null);
+      // 22-10-2026: una cuenta de Profesional sin ficha estrena su ficha en
+      // Profesionales, para que se monitoree y se pueda elegir en asignaciones.
+      const altaProf = u.rol === 'prof' && u.nombre.trim() && !nombresProf.includes(u.nombre.trim()) && onAltaProfesional;
+      if (altaProf) onAltaProfesional({
+        nombre: u.nombre.trim(),
+        rol: (u.cargo || '').trim() || 'Profesional',
+        residencia: '',
+        programas: [],
+        proyectos: [],
+        municipios: [],
+        monitoreado: true
+      });
       guardar(aplicar({
         ...u,
         activo: true
-      }), nuevo ? `Se agregó la cuenta de ${u.nombre}.` : `Se actualizó la cuenta de ${u.nombre}.`);
+      }), (nuevo ? `Se agregó la cuenta de ${u.nombre}.` : `Se actualizó la cuenta de ${u.nombre}.`) + (altaProf ? ' También quedó en Profesionales.' : ''));
     }
   }));
 }
@@ -283,7 +296,7 @@ function UsuarioModal({
       color: 'var(--warn-deep)',
       marginTop: 4
     }
-  }, "No coincide con ning\xFAn profesional: no ver\xE1 asignaciones hasta que el nombre sea igual al de Profesionales.")), /*#__PURE__*/React.createElement("div", {
+  }, "No coincide con ning\xFAn profesional: al guardar se crear\xE1 su ficha en Profesionales (monitoreada y disponible para asignaciones). Si ya existe con otro nombre, el\xEDjalo de la lista.")), /*#__PURE__*/React.createElement("div", {
     className: "field",
     style: {
       marginBottom: 10
