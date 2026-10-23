@@ -291,11 +291,10 @@ function MetasView({
   // Docentes cubiertos: suma del pico por renglón de TeachLabs (las cohortes rotan
   // entre semanas). Lee `docentes`, NO `series`: `series` es cobertura directa de
   // estudiantes y contarla aquí mezclaba dos universos distintos.
+  // 23-10-2026: regla única (máximo semanal de cada actividad, todas las que
+  // forman docentes: TeachLabs, formaciones de HSE…), igual que el resto del sitio.
   function docentesTL() {
-    const A = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA;
-    if (!A) return 0;
-    const tl = A.records.filter(r => /teachlabs/i.test(r.programa));
-    return tl.reduce((sum, r) => sum + (r.docentes && r.docentes.length ? Math.max(...r.docentes) : 0), 0);
+    return window.coberturaEfectiva ? window.coberturaEfectiva('docentes').total : 0;
   }
   function institucionesCount() {
     if (window.INSTITUCIONES_TOTAL) return window.INSTITUCIONES_TOTAL;

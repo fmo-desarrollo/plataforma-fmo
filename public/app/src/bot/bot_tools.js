@@ -538,10 +538,8 @@ function botConsultarAliados(input) {
 
 /* ---------- 5. Metas institucionales 2026 ---------- */
 function _botDocentesTL() {
-  const A = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA; if (!A) return 0;
-  const tl = A.records.filter(r => /teachlabs/i.test(r.programa));
-  // `docentes`, no `series`: series es cobertura directa de estudiantes.
-  return tl.reduce((sum, r) => sum + (r.docentes && r.docentes.length ? Math.max.apply(null, r.docentes) : 0), 0);
+  // Misma cifra que Metas y el resto del sitio (regla única, campo `docentes`).
+  return window.coberturaEfectiva ? window.coberturaEfectiva('docentes').total : 0;
 }
 function _botInstitucionesCount() {
   if (window.INSTITUCIONES_TOTAL) return window.INSTITUCIONES_TOTAL;

@@ -78,7 +78,7 @@ function ProfesionalesDashboard({
         nivelAvg,
         est,
         programas,
-        municipios: [...new Set(asigs.map(a => a.municipio).filter(Boolean))]
+        municipios: window.municipiosDeProfesional(p, data.projects)
       };
     });
   }, [data.projects, data.horarios, equipo]);

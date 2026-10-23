@@ -3064,10 +3064,21 @@ function programasDeProfesional(prof, projects) {
   const vig = (projects || []).filter(a => asignacionVigenteHoy(a) && personasDeAsignacion(a).some(x => nkPers(x) === n));
   return [...new Set([...(prof.programas || []), ...vig.map(a => a.programa)].filter(Boolean))];
 }
+// Asignaciones vigentes de una persona y sus municipios (ficha + asignaciones
+// vigentes): misma regla en Profesionales, su dashboard e Inicio. 23-10-2026.
+function asignacionesDeProfesional(prof, projects) {
+  const n = nkPers(prof && prof.nombre);
+  return (projects || []).filter(a => asignacionVigenteHoy(a) && personasDeAsignacion(a).some(x => nkPers(x) === n));
+}
+function municipiosDeProfesional(prof, projects) {
+  return [...new Set([...(prof && prof.municipios || []), ...asignacionesDeProfesional(prof, projects).map(a => a.municipio)].filter(Boolean))];
+}
 Object.assign(window, {
   personasDeAsignacion,
   programasDeProfesional,
-  asignacionVigenteHoy
+  asignacionVigenteHoy,
+  asignacionesDeProfesional,
+  municipiosDeProfesional
 });
 function computeStats(todas, personas) {
   // 22-10-2026: la operación cuenta solo asignaciones vigentes (no cerradas y

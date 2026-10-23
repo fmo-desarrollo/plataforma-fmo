@@ -388,8 +388,9 @@ function Profesionales({
     }, inis.length), /*#__PURE__*/React.createElement("td", {
       className: "num"
     }, (p.proyectos || []).length)) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("td", {
-      className: "num"
-    }, p.municipios.length), /*#__PURE__*/React.createElement("td", {
+      className: "num",
+      title: window.municipiosDeProfesional(p, data.projects).join(', ')
+    }, window.municipiosDeProfesional(p, data.projects).length), /*#__PURE__*/React.createElement("td", {
       className: "num",
       title: c ? `${c.programadas} h con horario · ${c.estimadas} h estimadas por formato` : 'Sin asignaciones vigentes esta semana',
       style: {

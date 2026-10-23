@@ -100,8 +100,10 @@ function Home({
         munis: new Set()
       });
       const e = map.get(k);
-      e.op = (pr.proyectos || []).length;
-      (pr.municipios || []).forEach(m => e.munis.add(m));
+      // Asignaciones vigentes (regla única), no la lista guardada en la ficha.
+      const ops = opData.projects || [];
+      e.op = window.asignacionesDeProfesional ? window.asignacionesDeProfesional(pr, ops).length : (pr.proyectos || []).length;
+      (window.municipiosDeProfesional ? window.municipiosDeProfesional(pr, ops) : pr.municipios || []).forEach(m => e.munis.add(m));
       if (e.name.length < pr.nombre.length) e.name = pr.nombre;
     });
     return [...map.values()].map(e => ({
@@ -415,7 +417,7 @@ function Home({
       marginBottom: 10,
       marginTop: -4
     }
-  }, "Iniciativas estrat\xE9gicas + proyectos operativos asignados"), people.map((p, idx) => /*#__PURE__*/React.createElement("div", {
+  }, "Iniciativas estrat\xE9gicas + asignaciones operativas vigentes"), people.map((p, idx) => /*#__PURE__*/React.createElement("div", {
     key: idx,
     className: "pf-person-row"
   }, /*#__PURE__*/React.createElement("div", {
@@ -448,7 +450,7 @@ function Home({
     title: "Iniciativas (l\xEDder/apoyo)"
   }, p.lead > 0 ? `${p.lead}★ ` : '', p.ini, " estr."), p.op > 0 && /*#__PURE__*/React.createElement("span", {
     className: "pf-load-pill op",
-    title: "Proyectos operativos"
+    title: "Asignaciones operativas vigentes"
   }, p.op, " oper.")), /*#__PURE__*/React.createElement("div", {
     style: {
       fontWeight: 600,
