@@ -3073,12 +3073,21 @@ function asignacionesDeProfesional(prof, projects) {
 function municipiosDeProfesional(prof, projects) {
   return [...new Set([...(prof && prof.municipios || []), ...asignacionesDeProfesional(prof, projects).map(a => a.municipio)].filter(Boolean))];
 }
+/* Instituciones / espacios de formación de la Fundación (23-10-2026): suma de
+   «espaciosFormacion» de los proyectos formalizados (columna F de «Aliados y
+   Proyectos»). Los «espaciosCompartidos» (columna G) ya se cuentan en otro
+   proyecto y no suman. Se edita en Editar información del proyecto. */
+function totalEspaciosFormacion(formales) {
+  const F = formales || (window.__FMO_OPDATA || {}).formalProjects || window.PROYECTOS_2026 || [];
+  return F.reduce((s, p) => s + (Number(p.espaciosFormacion) || 0), 0);
+}
 Object.assign(window, {
   personasDeAsignacion,
   programasDeProfesional,
   asignacionVigenteHoy,
   asignacionesDeProfesional,
-  municipiosDeProfesional
+  municipiosDeProfesional,
+  totalEspaciosFormacion
 });
 function computeStats(todas, personas) {
   // 22-10-2026: la operación cuenta solo asignaciones vigentes (no cerradas y

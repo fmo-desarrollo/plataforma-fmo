@@ -316,7 +316,7 @@ function Home({
     className: "pf-mod-stat"
   }, /*#__PURE__*/React.createElement("div", {
     className: "v"
-  }, window.INSTITUCIONES_TOTAL || op.totalInstituciones), /*#__PURE__*/React.createElement("div", {
+  }, window.totalEspaciosFormacion(opData.formalProjects)), /*#__PURE__*/React.createElement("div", {
     className: "l"
   }, "Instituciones")), /*#__PURE__*/React.createElement("div", {
     className: "pf-mod-stat"

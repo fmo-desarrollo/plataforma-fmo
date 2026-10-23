@@ -77,7 +77,12 @@ function EditarProyectoModal({
       programas: declarados.length ? [...declarados] : derivProg,
       modalidades: declaradasMod.length ? [...declaradasMod] : derivMod,
       inicio: proyecto.inicio || '',
-      fin: proyecto.fin || ''
+      fin: proyecto.fin || '',
+      // Espacios de formación (columna F de «Aliados y Proyectos»): suman al
+      // total de instituciones. Compartidos (columna G): ya se cuentan en otro
+      // proyecto; solo informativos.
+      espaciosFormacion: proyecto.espaciosFormacion != null ? String(proyecto.espaciosFormacion) : '',
+      espaciosCompartidos: proyecto.espaciosCompartidos != null ? String(proyecto.espaciosCompartidos) : ''
     };
   });
 
@@ -249,6 +254,8 @@ function EditarProyectoModal({
       modalidades: f.modalidades,
       inicio: f.inicio || null,
       fin: f.fin || null,
+      espaciosFormacion: f.espaciosFormacion === '' ? null : Math.max(0, Math.round(Number(f.espaciosFormacion) || 0)),
+      espaciosCompartidos: f.espaciosCompartidos === '' ? null : Math.max(0, Math.round(Number(f.espaciosCompartidos) || 0)),
       aliados: aliadosLimpios.map(a => a.nombre),
       aliadosDetalle: aliadosLimpios,
       monto: montoTotal,
@@ -385,6 +392,41 @@ function EditarProyectoModal({
   }), fechasMal && /*#__PURE__*/React.createElement("div", {
     className: "np-err"
   }, "La fecha de fin es anterior al inicio."))), /*#__PURE__*/React.createElement("div", {
+    className: "grid g-2",
+    style: {
+      gap: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "field"
+  }, /*#__PURE__*/React.createElement("label", null, "Espacios de formaci\xF3n"), /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    min: "0",
+    step: "1",
+    className: "input",
+    value: f.espaciosFormacion,
+    placeholder: "0",
+    onChange: e => set('espaciosFormacion', e.target.value)
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "small muted",
+    style: {
+      marginTop: 4
+    }
+  }, "Suman al total de instituciones de la Fundaci\xF3n.")), /*#__PURE__*/React.createElement("div", {
+    className: "field"
+  }, /*#__PURE__*/React.createElement("label", null, "Espacios compartidos con otros proyectos"), /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    min: "0",
+    step: "1",
+    className: "input",
+    value: f.espaciosCompartidos,
+    placeholder: "0",
+    onChange: e => set('espaciosCompartidos', e.target.value)
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "small muted",
+    style: {
+      marginTop: 4
+    }
+  }, "Ya se cuentan en otro proyecto: no suman al total."))), /*#__PURE__*/React.createElement("div", {
     className: "np-section"
   }, /*#__PURE__*/React.createElement("div", {
     className: "np-section-hd"

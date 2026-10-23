@@ -1076,6 +1076,34 @@ function Platform() {
         ...p,
         municipios: [...new Set(p.municipios.map(m => REN_MUNI[m] || m))]
       } : p);
+      // 23-10-2026 («Aliados y Proyectos», Dirección): El Retiro suma un colegio
+      // (4 espacios) y los proyectos de la columna G comparten sus espacios con
+      // otros proyectos: quedan como «compartidos» y no suman al total de
+      // instituciones (78). Una sola vez; después se editan en la ficha.
+      if (!base.__espacios1023) {
+        const G = {
+          'Vacacionales en La Ceja - Junio y Julio': 3,
+          'Clubes de Robótica con enfoque ambiental en El Carmen de Viboral': 3,
+          'Vacacional La Ceja - Octubre': 1,
+          'Club de Robótica en La Ceja y El Carmen': 3
+        };
+        const ren = n => window.fmoNombreFormal ? window.fmoNombreFormal(n) : n;
+        const enG = n => Object.keys(G).find(k => k === n || ren(k) === n);
+        base.formalProjects = base.formalProjects.map(p => {
+          const g = enG(p.name);
+          if (g) return {
+            ...p,
+            espaciosFormacion: null,
+            espaciosCompartidos: G[g]
+          };
+          if (p.name === 'Alianza por la Educación - El Retiro') return {
+            ...p,
+            espaciosFormacion: 4
+          };
+          return p;
+        });
+        base.__espacios1023 = true;
+      }
     }
     // Migration: explode the old single "Alcaldía de Medellín" parrilla row (P15)
     // into the 24 club rows (one per IE + formador) from PROJECTS_RAW.

@@ -18,6 +18,8 @@ window.ASISTENCIA_TOTALS = { directos: 6424, directosPrimaria: 4425, directosSec
    3 TCREA + 24 Clubes Medellín + 12 La Ceja + 11 El Carmen + 2 El Retiro + 2 Barbosa
    + 4 Coopprogresa + 1 Corp. Hogar + 1 Santa Juana + 1 Marina Orth + 1 Ratón de Biblioteca.
    Excluye Corporación Bedoya (marginal), Nicolás Jordán y Benedikta. */
+// 23-10-2026: YA NO SE USA. El total sale de window.totalEspaciosFormacion() (data.jsx): suma de
+// «espaciosFormacion» de los proyectos (columna F, hoy 78), editable en cada proyecto.
 window.INSTITUCIONES_TOTAL = 77;
 /* 23-09-2026: 77 = suma de la columna F "Espacios de formación" de la hoja
    "Aliados y Proyectos" (202060621_FMO_Proyectos2026.xlsx). Reemplaza el 62

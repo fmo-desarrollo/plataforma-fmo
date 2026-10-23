@@ -105,9 +105,9 @@ function MODashboardGeneral({
     sub: "Formalizados 2026"
   }), /*#__PURE__*/React.createElement(StatBlock, {
     label: "Instituciones",
-    value: window.INSTITUCIONES_TOTAL || stats.totalInstituciones,
+    value: window.totalEspaciosFormacion(data.formalProjects),
     color: "#F4C400",
-    sub: "IE y espacios"
+    sub: "Espacios de formaci\xF3n de los proyectos"
   }), /*#__PURE__*/React.createElement(StatBlock, {
     label: "Municipios",
     value: stats.totalMunicipios,

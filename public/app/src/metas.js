@@ -297,7 +297,8 @@ function MetasView({
     return window.coberturaEfectiva ? window.coberturaEfectiva('docentes').total : 0;
   }
   function institucionesCount() {
-    if (window.INSTITUCIONES_TOTAL) return window.INSTITUCIONES_TOTAL;
+    // Regla única: espacios de formación de los proyectos (columna F).
+    if (window.totalEspaciosFormacion) return window.totalEspaciosFormacion();
     const ops = window.__FMO_OPDATA && window.__FMO_OPDATA.projects || window.PROJECTS_RAW || [];
     const set = new Set();
     ops.forEach(p => {
