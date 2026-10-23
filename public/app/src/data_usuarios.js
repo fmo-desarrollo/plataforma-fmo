@@ -109,7 +109,7 @@ window.FMO_USUARIOS = [
   "nombre": "Jaider Trujillo",
   "correo": "jaider.trujillo@fundaorth.org",
   "correoConfirmado": true,
-  "rol": "direccion",
+  "rol": "prof",
   "cargo": "Profesional Administrativo y de Recursos Humanos",
   "claveTemporal": true
  },
