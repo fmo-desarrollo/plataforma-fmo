@@ -238,12 +238,14 @@ function MuniAsistencia({
   const cobDe = (lista, campo) => window.coberturaPorActividad(lista.map(x => x.r), campo).total;
   const cobEst = cobDe(recs, 'series');
   const cobDoc = cobDe(recs, 'docentes');
+  // Última semana CERRADA (como en Asistencia), no la que sigue en carga.
+  const iCerr = D.semanaCerrada != null ? Math.min(D.semanaCerrada, labels.length - 1) : labels.length - 1;
   const porGrupo = recs.map(x => {
     const v = valores(x.r);
     return {
       x,
       total: v.reduce((a, b) => a + (b || 0), 0),
-      ultima: v[labels.length - 1] || 0,
+      ultima: v[iCerr] || 0,
       profs: window.asisProfesionalesDe ? window.asisProfesionalesDe(x.r, x.i) : []
     };
   }).filter(g => g.total > 0).sort((a, b) => b.total - a.total);
@@ -392,7 +394,7 @@ function MuniAsistencia({
     className: "num"
   }, "Acumulado"), /*#__PURE__*/React.createElement("th", {
     className: "num"
-  }, "\xDAltima semana"))), /*#__PURE__*/React.createElement("tbody", null, porGrupo.map((g, k) => /*#__PURE__*/React.createElement("tr", {
+  }, "Semana ", labels[iCerr]))), /*#__PURE__*/React.createElement("tbody", null, porGrupo.map((g, k) => /*#__PURE__*/React.createElement("tr", {
     key: k
   }, /*#__PURE__*/React.createElement("td", null, g.x.r.institucion || '—'), /*#__PURE__*/React.createElement("td", {
     className: "small muted"
