@@ -48,7 +48,7 @@ function Asistencia({
   const formalFor = proy => MAP[proy] !== undefined ? MAP[proy] : proy;
   // La fila manda sobre el mapa: un mismo nombre de parrilla puede agrupar
   // proyectos formalizados distintos (ver `proyectoFormal` en data_asistencia).
-  const formalDe = r => r.proyectoFormal !== undefined ? r.proyectoFormal : formalFor(r.proyecto);
+  const formalDe = r => window.asisFormalDeRegistro ? window.asisFormalDeRegistro(r) : r.proyectoFormal !== undefined ? r.proyectoFormal : formalFor(r.proyecto);
   const progColor = p => PROGRAM_META[p] && PROGRAM_META[p].color || '#7b2cbf';
   const PALETTE = ['#7b2cbf', '#abd037', '#0A3C63', '#E0852C', '#1F8A5B', '#C0392B', '#2A6FDB', '#9B59B6', '#16A085', '#D4A017', '#8E44AD', '#27AE60'];
   const modDe = r => r.modalidad || 'Sin clasificar';

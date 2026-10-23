@@ -143,6 +143,8 @@ function botConsultarIniciativas(input) {
    - Cada renglón trae modalidad y formador (de la asignación operativa). */
 function _botFormalDe(r) {
   const MAP = window.PARRILLA_TO_FORMAL || {};
+  // Regla única de la plataforma (con renombres hechos en la app).
+  if (window.asisFormalDeRegistro) return window.asisFormalDeRegistro(r);
   return r.proyectoFormal !== undefined ? r.proyectoFormal : (MAP[r.proyecto] !== undefined ? MAP[r.proyecto] : r.proyecto);
 }
 /* Posición de cada renglón en la fuente efectiva que está consultando el bot

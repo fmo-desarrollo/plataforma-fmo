@@ -31,10 +31,9 @@ function AsignacionesDeProyecto({
   const MUNIS = window.municipiosDisponibles ? window.municipiosDisponibles() : Object.keys(window.MUNI_COORDS || {});
   const EQUIPO = (data.profesionales || []).filter(p => window.esProfesionalMonitoreado ? window.esProfesionalMonitoreado(p) : !window.isCoordinatorRole(p.rol));
   const IES = (Array.isArray(proyecto.instituciones) ? proyecto.instituciones : []).filter(ie => ie && ie.nombre).map(ie => ie.nombre);
-  function formalFor(p) {
-    if (p.proyectoFormal !== undefined) return p.proyectoFormal;
-    return MAP[p.proyecto] !== undefined ? MAP[p.proyecto] : null;
-  }
+
+  // Regla única (vinculo_asis.js): aplica los renombres hechos en la app.
+  const formalFor = p => window.fmoProyectoDeAsignacion(p);
   const filas = (data.projects || []).filter(p => formalFor(p) === proyecto.name);
   // Una asignación nueva vive solo en el borrador hasta que se guarda: antes se
   // guardaba vacía al pulsar «Agregar» y, si se salía sin Guardar ni Cancelar,

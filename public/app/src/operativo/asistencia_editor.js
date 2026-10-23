@@ -318,7 +318,12 @@ window.coberturaPorActividad = function (records, campo) {
   const k = campo || 'series';
   const inst = new Set();
   let total = 0;
+  // TeachLabs forma docentes: NUNCA suma estudiantes (series/primaria/secundaria),
+  // aunque su renglón los traiga copiados (bootcamps de Progresa en las sedes La
+  // Linda y La Capilla, cargados una vez por programa con los mismos estudiantes).
+  const deEstudiantes = k === 'series' || k === 'primaria' || k === 'secundaria';
   (records || []).forEach(r => {
+    if (deEstudiantes && /teachlabs/i.test(r.programa || '')) return;
     const m = Math.max(0, ...(r[k] || []).map(v => v || 0));
     total += m;
     if (m > 0) inst.add(r.institucion);

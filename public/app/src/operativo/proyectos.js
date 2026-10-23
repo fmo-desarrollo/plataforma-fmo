@@ -67,10 +67,7 @@ function ProyectosFormalizados({
   const projects = data.formalProjects || window.PROYECTOS_2026 || [];
   const MAP = window.PARRILLA_TO_FORMAL || {};
   function entregasFor(name) {
-    return (data.projects || []).filter(p => {
-      const f = p.proyectoFormal !== undefined ? p.proyectoFormal : MAP[p.proyecto] !== undefined ? MAP[p.proyecto] : null;
-      return f === name;
-    });
+    return (data.projects || []).filter(p => window.fmoProyectoDeAsignacion(p) === name);
   }
   function fmtMoney(n) {
     return n ? '$' + Number(n).toLocaleString('es-CO') : '—';
@@ -371,10 +368,8 @@ function AsignacionesOperativas({
   const FORMAL_PROJECTS = (window.PROYECTOS_2026 || []).map(p => p.name);
   const MAP = window.PARRILLA_TO_FORMAL || {};
   // Resolve parent formalized project for a parrilla item (override wins)
-  function formalFor(p) {
-    if (p.proyectoFormal !== undefined) return p.proyectoFormal;
-    return MAP[p.proyecto] !== undefined ? MAP[p.proyecto] : null;
-  }
+  // Regla única (vinculo_asis.js): aplica los renombres hechos en la app.
+  const formalFor = p => window.fmoProyectoDeAsignacion(p);
   function setFormal(id, value) {
     setData(d => ({
       ...d,

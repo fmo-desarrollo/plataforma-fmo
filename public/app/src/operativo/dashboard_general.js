@@ -26,7 +26,7 @@ function MODashboardGeneral({
     };
     const por = {};
     D.records.forEach(r => {
-      // TeachLabs entra solo si reporta estudiantes (bootcamps «Estudiantes y profesores»).
+      // TeachLabs no suma estudiantes (lo descarta coberturaPorActividad).
       (por[r.programa] = por[r.programa] || []).push(r);
     });
     const rows = Object.entries(por).map(([label, recs]) => ({
@@ -229,7 +229,7 @@ function MODashboardGeneral({
     style: {
       marginTop: 10
     }
-  }, "M\xE1ximo semanal de cada actividad (club, bootcamp, clase), sumado, seg\xFAn la parrilla de asistencia. TeachLabs solo suma los estudiantes que reporta (sus docentes van aparte). Las barras suman exactamente el total.")));
+  }, "M\xE1ximo semanal de cada actividad (club, bootcamp, clase), sumado, seg\xFAn la parrilla de asistencia. TeachLabs no suma: forma docentes. Las barras suman exactamente el total.")));
 }
 Object.assign(window, {
   MODashboardGeneral

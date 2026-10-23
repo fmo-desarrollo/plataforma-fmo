@@ -151,7 +151,7 @@ function AliVinculados({
     const ops = window.__FMO_OPDATA && window.__FMO_OPDATA.projects || window.PROJECTS_RAW || [];
     const MAP = window.PARRILLA_TO_FORMAL || {};
     ops.forEach(p => {
-      const f = p.proyectoFormal !== undefined ? p.proyectoFormal : MAP[p.proyecto] !== undefined ? MAP[p.proyecto] : null;
+      const f = window.fmoProyectoDeAsignacion(p);
       if (f) counts[f] = (counts[f] || 0) + 1;
     });
     return counts;

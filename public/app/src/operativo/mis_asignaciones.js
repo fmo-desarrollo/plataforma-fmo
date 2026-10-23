@@ -72,7 +72,7 @@ function MisAsignaciones({
   const labels = D.weekLabels || [];
   const iCerr = D.semanaCerrada != null ? Math.min(D.semanaCerrada, labels.length - 1) : labels.length - 1;
   const MAP = window.PARRILLA_TO_FORMAL || {};
-  const formalDe = r => r.proyectoFormal !== undefined ? r.proyectoFormal : MAP[r.proyecto] !== undefined ? MAP[r.proyecto] : r.proyecto;
+  const formalDe = r => window.asisFormalDeRegistro ? window.asisFormalDeRegistro(r) : r.proyectoFormal !== undefined ? r.proyectoFormal : MAP[r.proyecto] !== undefined ? MAP[r.proyecto] : r.proyecto;
   const grupos = React.useMemo(() => (D.records || []).map((r, idx) => ({
     r,
     idx

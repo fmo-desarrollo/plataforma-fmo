@@ -25,7 +25,7 @@ function EditarProyectoModal({
   // que la ficha no declara.
   const asignacionesDelProyecto = React.useMemo(() => {
     const MAP = window.PARRILLA_TO_FORMAL || {};
-    const formalFor = p => p.proyectoFormal !== undefined ? p.proyectoFormal : MAP[p.proyecto] !== undefined ? MAP[p.proyecto] : null;
+    const formalFor = p => window.fmoProyectoDeAsignacion(p); // regla única, con renombres
     return (data.projects || []).filter(p => formalFor(p) === proyecto.name);
   }, [data.projects, proyecto.name]);
 
@@ -52,7 +52,7 @@ function EditarProyectoModal({
     const declarados = Array.isArray(proyecto.programas) ? proyecto.programas.filter(Boolean) : [];
     const declaradasMod = Array.isArray(proyecto.modalidades) ? proyecto.modalidades.filter(Boolean) : [];
     const MAP = window.PARRILLA_TO_FORMAL || {};
-    const formalFor = p => p.proyectoFormal !== undefined ? p.proyectoFormal : MAP[p.proyecto] !== undefined ? MAP[p.proyecto] : null;
+    const formalFor = p => window.fmoProyectoDeAsignacion(p); // regla única, con renombres
     const asigs = (data.projects || []).filter(p => formalFor(p) === proyecto.name);
     const derivProg = [...new Set(asigs.map(p => p.programa).filter(Boolean))];
     const norm = v => {
@@ -119,7 +119,7 @@ function EditarProyectoModal({
       }));
     }
     const MAP = window.PARRILLA_TO_FORMAL || {};
-    const formalFor = p => p.proyectoFormal !== undefined ? p.proyectoFormal : MAP[p.proyecto] !== undefined ? MAP[p.proyecto] : null;
+    const formalFor = p => window.fmoProyectoDeAsignacion(p); // regla única, con renombres
     const vistas = new Map();
     (data.projects || []).filter(p => formalFor(p) === proyecto.name).forEach(p => {
       if (!p.institucion) return;

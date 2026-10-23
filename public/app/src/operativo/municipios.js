@@ -226,8 +226,9 @@ function MuniAsistencia({
   const optInst = opciones('institucion', x => x.r.institucion);
   const recs = delMuni.filter(x => pasa(x));
 
-  // TeachLabs: sus estudiantes (si los reporta) cuentan como los de cualquier actividad.
-  const valores = r => quien === 'docentes' ? r.docentes || [] : quien === 'primaria' ? r.primaria || [] : quien === 'secundaria' ? r.secundaria || [] : r.series || [];
+  // TeachLabs forma docentes: nunca suma estudiantes.
+  const esTL = r => /teachlabs/i.test(r.programa || '');
+  const valores = r => quien === 'docentes' ? r.docentes || [] : esTL(r) ? [] : quien === 'primaria' ? r.primaria || [] : quien === 'secundaria' ? r.secundaria || [] : r.series || [];
   const semanal = labels.map((_, i) => recs.reduce((s, x) => s + (valores(x.r)[i] || 0), 0));
   let corrido = 0;
   const acumulada = semanal.map(v => corrido += v);

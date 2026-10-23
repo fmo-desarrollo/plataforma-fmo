@@ -40,6 +40,15 @@
   const ren = n => (window.fmoNombreFormal ? window.fmoNombreFormal(n) : n);
   window.asisFormalDeRegistro = r => ren(r.proyectoFormal !== undefined && r.proyectoFormal !== null ? r.proyectoFormal
     : (MAPF()[r.proyecto] !== undefined ? MAPF()[r.proyecto] : r.proyecto));
+  /* Proyecto formal de una ASIGNACIÓN para Proyectos, Editar proyecto y Aliados
+     (22-10-2026, regla única): proyectoFormal o el mapa de la parrilla, con los
+     renombres hechos en la app. Sin vínculo (o «Sin proyecto» elegido a mano,
+     proyectoFormal = null) devuelve null: no se cuelga del texto «proyecto». */
+  window.fmoProyectoDeAsignacion = p => {
+    if (!p || p.proyectoFormal === null) return null;
+    const raw = p.proyectoFormal !== undefined ? p.proyectoFormal : MAPF()[p.proyecto];
+    return raw ? ren(raw) : null;
+  };
   window.asisFormalDeAsignacion = p => ren(p.proyectoFormal !== undefined && p.proyectoFormal !== null ? p.proyectoFormal
     : (MAPF()[p.proyecto] !== undefined ? MAPF()[p.proyecto] : p.proyecto));
   const nivelAct = a => { const s = nk(a); return /secundaria|bachiller/.test(s) ? 'secundaria' : /primaria/.test(s) ? 'primaria' : null; };
