@@ -139,6 +139,37 @@ function asisAvanceCarga(records, n) {
 
 /* Fuente efectiva = archivo horneado + overlay. La consumen las vistas, el
    KPI de cobertura y el bot, para que lo editado se vea en todas partes. */
+/* Proyectos cerrados (window.ASIS_CIERRES): desde la semana de cierre no
+   cuenta asistencia. 22-10-2026: se aplica SIEMPRE (antes, un navegador sin
+   ediciones devolvía la parrilla sin revisar los cierres) y reconoce el
+   proyecto por su nombre en la parrilla o por su nombre formal (con
+   renombres), no solo por el texto exacto. Devuelve el mismo renglón si no le
+   aplica ningún cierre. */
+function asisAplicarCierres(r, semanas) {
+  const C = window.ASIS_CIERRES || [];
+  if (!C.length) return r;
+  const nk = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const formal = nk(window.asisFormalDeRegistro ? window.asisFormalDeRegistro(r) : '');
+  let out = r;
+  C.forEach(c => {
+    if (nk(r.programa) !== nk(c.programa)) return;
+    if (nk(r.proyecto) !== nk(c.proyecto) && formal !== nk(window.fmoNombreFormal ? window.fmoNombreFormal(c.proyecto) : c.proyecto) && formal !== nk(c.proyecto)) return;
+    const i0 = semanas.indexOf(c.desde);
+    if (i0 < 0) return;
+    const corta = a => (a || []).map((v, i) => i >= i0 ? 0 : v);
+    out = {
+      ...out,
+      primaria: corta(out.primaria),
+      secundaria: corta(out.secundaria),
+      indirectos: corta(out.indirectos),
+      docentes: corta(out.docentes),
+      reportado: corta(out.reportado),
+      series: corta(out.series)
+    };
+  });
+  return out;
+}
+window.asisAplicarCierres = asisAplicarCierres;
 window.asistenciaEfectiva = function () {
   const D = window.ASISTENCIA_DATA || {
     weekLabels: [],
@@ -149,9 +180,13 @@ window.asistenciaEfectiva = function () {
   const nCeldas = Object.keys(ed.celdas).length,
     nMeta = Object.keys(ed.meta).length;
   if (!nCeldas && !nMeta && !ed.nuevos.length) {
-    if (!D.__avance) D.__avance = asisAvanceCarga(D.records, (D.weekLabels || []).length);
+    if (!D.__cierres) {
+      D.__cierres = D.records.map(r => asisAplicarCierres(r, base));
+      D.__avance = asisAvanceCarga(D.__cierres, base.length);
+    }
     return {
       ...D,
+      records: D.__cierres,
       ...D.__avance
     };
   }
@@ -178,21 +213,9 @@ window.asistenciaEfectiva = function () {
       if (v.d != null) docentes[i] = v.d;
       if (v.p != null || v.s != null || v.i != null || v.d != null) reportado[i] = 1;
     });
-    // Proyectos cerrados (window.ASIS_CIERRES): desde la semana de cierre no
-    // cuenta asistencia, aunque haya ediciones guardadas en el navegador.
-    (window.ASIS_CIERRES || []).forEach(c => {
-      if (r.programa !== c.programa || r.proyecto !== c.proyecto) return;
-      const i0 = todas.indexOf(c.desde);
-      if (i0 < 0) return;
-      for (let i = i0; i < todas.length; i++) {
-        primaria[i] = 0;
-        secundaria[i] = 0;
-        indirectos[i] = 0;
-        docentes[i] = 0;
-        reportado[i] = 0;
-      }
-    });
-    return {
+    // Proyectos cerrados: misma regla en los dos caminos (asisAplicarCierres),
+    // sobre el renglón ya editado, aunque haya ediciones guardadas en el navegador.
+    return asisAplicarCierres({
       ...r,
       programa: m && m.programa != null ? m.programa : r.programa,
       proyecto: m && m.proyecto != null ? m.proyecto : r.proyecto,
@@ -203,8 +226,9 @@ window.asistenciaEfectiva = function () {
       secundaria,
       indirectos,
       docentes,
+      reportado,
       series: primaria.map((x, i) => x + secundaria[i])
-    };
+    }, todas);
   }
   const records = D.records.map((r, idx) => aplicar(r, asisRecordId(r, idx)));
   // Renglones agregados desde la app
