@@ -32,7 +32,7 @@ function MODashboardGeneral({
     const rows = Object.entries(por).map(([label, recs]) => ({
       label,
       color: (PROGRAM_META[label] || {}).color || '#888',
-      value: window.coberturaPorActividad(recs, 'series').total
+      value: window.coberturaPorActividad(recs, 'series', D.records).total
     })).filter(x => x.value > 0).sort((a, b) => b.value - a.value);
     const tot = rows.reduce((a, x) => a + x.value, 0) || 1;
     return rows.map(x => ({

@@ -338,17 +338,36 @@ window.asisCrearRenglonDesdeAsignacion = function (p, opts) {
    municipios, los proyectos y las metas suman siempre lo mismo.
    (Antes: máximo de la suma semanal por institución, que dependía de qué
    semana coincidían las actividades y no cuadraba con las barras.) */
-window.coberturaPorActividad = function (records, campo) {
+/* ¿Los estudiantes de este nivel del renglón ya se cuentan en otra actividad
+   presente en `universo`? (window.ASIS_CONTENIDOS, data_asistencia.js) */
+function asisNivelContenido(r, universo) {
+  const nk = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  const regla = (window.ASIS_CONTENIDOS || []).find(c => nk(c.institucion) === nk(r.institucion) && nk(c.actividad) === nk(r.actividad) && (c.programas || []).some(p => nk(p) === nk(r.programa)));
+  if (!regla) return null;
+  const hay = (universo || []).some(o => nk(o.institucion) === nk(regla.institucion) && nk(o.programa) === nk(regla.dentroDe.programa) && nk(o.actividad) === nk(regla.dentroDe.actividad));
+  return hay ? regla.nivel : null;
+}
+window.asisNivelContenido = asisNivelContenido;
+
+/* `universo` (opcional): dónde buscar la actividad que contiene a otra; por
+   defecto, los mismos renglones. Las barras por programa pasan todos los
+   renglones para que sumen exactamente el total. */
+window.coberturaPorActividad = function (records, campo, universo) {
   const k = campo || 'series';
   const inst = new Set();
   let total = 0;
+  const U = universo || records || [];
   // TeachLabs forma docentes: NUNCA suma estudiantes (series/primaria/secundaria),
   // aunque su renglón los traiga copiados (bootcamps de Progresa en las sedes La
   // Linda y La Capilla, cargados una vez por programa con los mismos estudiantes).
   const deEstudiantes = k === 'series' || k === 'primaria' || k === 'secundaria';
   (records || []).forEach(r => {
     if (deEstudiantes && /teachlabs/i.test(r.programa || '')) return;
-    const m = Math.max(0, ...(r[k] || []).map(v => v || 0));
+    // Nivel contenido en otra actividad: ese nivel no suma (sí el otro).
+    const cont = deEstudiantes ? asisNivelContenido(r, U) : null;
+    let serie = r[k] || [];
+    if (cont && k === cont) serie = [];else if (cont && k === 'series') serie = serie.map((v, i) => (v || 0) - ((r[cont] || [])[i] || 0));
+    const m = Math.max(0, ...serie.map(v => v || 0));
     total += m;
     if (m > 0) inst.add(r.institucion);
   });

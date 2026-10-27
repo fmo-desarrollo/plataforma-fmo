@@ -6,6 +6,17 @@
 /* 23-09-2026: "La esperanza" de Ratón de Biblioteca se renombró a "Biblioteca La Esperanza"
    para distinguirla de "CER La Esperanza" (El Carmen). Ambas son de Alexander García. */
 window.ASIS_CIERRES = [{ programa: 'Robótica', proyecto: 'Alcaldía de Medellín', desde: '06-07' }];
+/* Estudiantes que ya se cuentan en otra actividad (27-10-2026, Dirección): en la
+   cobertura, la parte del NIVEL indicado de estas actividades no se suma cuando
+   la actividad que las contiene está en el mismo cálculo. No es recíproco: la
+   contenedora sigue sumando completa.
+   · IE Llano de Córdoba (Remedios): todo estudiante de los clubes de primaria de
+     Robótica y Nuevas Tecnologías (2.° a 5.°) ya está entre los 392 del bootcamp
+     de HSE «Bootcamps para primaria»; los de secundaria no. */
+window.ASIS_CONTENIDOS = [
+  { institucion: 'IE LLano de Cordoba', programas: ['Robótica', 'Nuevas Tecnologías'], actividad: 'Clubes semanales Primaria', nivel: 'primaria',
+    dentroDe: { programa: 'HSE', actividad: 'Bootcamps para primaria' } },
+];
 /* `reportado[i]` = 1 si la fila trae un número en esa semana (incluido 0:
    reportó pero no hubo sesión); 0 si la celda está vacía o dice "pendiente".
    Lo usa asisAvanceCarga para la regla del 80 % de semana cerrada. */
