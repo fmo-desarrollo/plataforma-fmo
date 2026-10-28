@@ -41,7 +41,8 @@ window.recursosMovilizados = function () {
 window.ingresosParaMeta = function () {
   const D = window.INGRESOS_2026; if (!D) return null;
   const C = D.comp, T = D.totales, tot = k => C.mo[k] + C.oper[k] + C.noOper[k];
-  return { cierre: tot('estimado'), recibido: T.ejecutado + T.excedentes2025, junta: tot('junta'), corte: D.corte };
+  // 28-10-2026: si los excedentes 2025 ya vienen dentro del ejecutado, no se suman otra vez.
+  return { cierre: tot('estimado'), recibido: T.excedentesIncluidos ? T.ejecutado : T.ejecutado + T.excedentes2025, junta: tot('junta'), corte: D.corte };
 };
 window.fmtMillones = function (v) {
   const m = (Number(v) || 0) / 1e6;

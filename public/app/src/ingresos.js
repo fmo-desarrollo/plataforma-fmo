@@ -42,7 +42,9 @@ function IngresosView() {
   const totJunta = tot('junta'),
     totEst = tot('estimado'),
     tot25 = tot('real2025');
-  const conExc = T.cierre + T.excedentes2025;
+  // Desde el 28-10-2026 los excedentes 2025 vienen dentro de los totales (ingreso ya recibido).
+  const incl = !!T.excedentesIncluidos;
+  const conExc = incl ? T.cierre : T.cierre + T.excedentes2025;
   const colEst = C.oper.estimado + C.noOper.estimado;
   const fuentes = D.fuentes.filter(f => filtro === 'todas' ? true : filtro === 'pendientes' ? f.porRecibir > 0 : f.estado === filtro).sort((a, b) => b[orden] - a[orden]);
   const maxMes = Math.max(...D.meses.map(m => Math.max(m.pres, m.ejec + m.porRecibir)), 1);
@@ -115,7 +117,7 @@ function IngresosView() {
     className: "s"
   }, ingP(conExc / totJunta), " del presupuesto aprobado por la Junta (", ingMM(totJunta), ")"), /*#__PURE__*/React.createElement("div", {
     className: "ing-hero-bar",
-    title: "Ejecutado \xB7 por recibir \xB7 excedentes 2025"
+    title: incl ? 'Recibido (incluye excedentes 2025) · por recibir' : 'Ejecutado · por recibir · excedentes 2025'
   }, /*#__PURE__*/React.createElement("i", {
     style: {
       width: T.ejecutado / conExc * 100 + '%',
@@ -126,7 +128,7 @@ function IngresosView() {
       width: T.porRecibir / conExc * 100 + '%',
       background: 'var(--green)'
     }
-  }), /*#__PURE__*/React.createElement("i", {
+  }), !incl && /*#__PURE__*/React.createElement("i", {
     style: {
       flex: 1,
       background: 'rgba(255,255,255,.35)'
@@ -137,11 +139,11 @@ function IngresosView() {
     style: {
       background: '#fff'
     }
-  }), "Ejecutado"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", {
+  }), incl ? 'Recibido (incluye excedentes 2025)' : 'Ejecutado'), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", {
     style: {
       background: 'var(--green)'
     }
-  }), "Por recibir"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", {
+  }), "Por recibir"), !incl && /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", {
     style: {
       background: 'rgba(255,255,255,.35)'
     }
@@ -153,13 +155,13 @@ function IngresosView() {
     className: "v"
   }, ingMM(T.presupuesto)), /*#__PURE__*/React.createElement("span", {
     className: "s"
-  }, "sin excedentes 2025")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+  }, incl ? 'con excedentes 2025' : 'sin excedentes 2025')), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
     className: "l"
-  }, "Ejecutado a la fecha"), /*#__PURE__*/React.createElement("span", {
+  }, incl ? 'Recibido a la fecha' : 'Ejecutado a la fecha'), /*#__PURE__*/React.createElement("span", {
     className: "v"
   }, ingMM(T.ejecutado)), /*#__PURE__*/React.createElement("span", {
     className: "s"
-  }, ingP(T.ejecutado / T.presupuesto), " del presupuesto")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+  }, ingP(T.ejecutado / T.presupuesto), " del presupuesto", incl ? ` · incluye ${ingMM(T.excedentes2025)} de excedentes 2025` : '')), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
     className: "l"
   }, "Por recibir oct \u2013 dic"), /*#__PURE__*/React.createElement("span", {
     className: "v"
