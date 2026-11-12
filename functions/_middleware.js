@@ -5,11 +5,14 @@
 import { correoVerificado, identidad, ARCHIVOS_RESTRINGIDOS } from './_lib.js';
 
 const PUBLICO = p => p === '/' || p === '/index.html' || p.startsWith('/assets/');
+// Exportación para Cierres FMO: sin Access; la protege la clave x-visorth-key
+// (la valida la propia función contra el secreto VISORTH_EXPORT_KEY).
+const EXPORTACION = p => p === '/api/export/proyectos';
 
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
-  if (PUBLICO(url.pathname)) return next();
+  if (PUBLICO(url.pathname) || EXPORTACION(url.pathname)) return next();
   if ((await correoVerificado(request, env)) || env.DEV_EMAIL) {
     // Archivos con datos de algunos perfiles (Ingresos): a los demás, versión vacía.
     const r = ARCHIVOS_RESTRINGIDOS[url.pathname];

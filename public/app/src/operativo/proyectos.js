@@ -144,7 +144,11 @@ function ProyectosFormalizados({
       }));
       return {
         ...d,
-        formalProjects: [np, ...(d.formalProjects || window.PROYECTOS_2026 || [])],
+        // Id permanente del proyecto (visorth_id de la exportación a Cierres FMO).
+        formalProjects: [{
+          ...np,
+          id: np.id || 'proy-' + Date.now().toString(36)
+        }, ...(d.formalProjects || window.PROYECTOS_2026 || [])],
         projects: [...nuevas, ...base]
       };
     });

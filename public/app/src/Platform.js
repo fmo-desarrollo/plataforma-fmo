@@ -1104,6 +1104,15 @@ function Platform() {
         });
         base.__espacios1023 = true;
       }
+      // 12-11-2026: id permanente por proyecto (exportación a Cierres FMO). Los
+      // existentes toman el de PROYECTOS_IDS (siguiendo renombres); uno sin id
+      // conocido (creado antes de esto) recibe uno nuevo. Nunca se reasigna.
+      const IDS = window.PROYECTOS_IDS || {};
+      const idPorNombre = n => IDS[n] || Object.keys(IDS).find(s => (window.fmoNombreFormal ? window.fmoNombreFormal(s) : s) === n) && IDS[Object.keys(IDS).find(s => (window.fmoNombreFormal ? window.fmoNombreFormal(s) : s) === n)];
+      base.formalProjects = base.formalProjects.map((p, i) => p.id ? p : {
+        ...p,
+        id: idPorNombre(p.name) || 'proy-' + Date.now().toString(36) + i
+      });
     }
     // Migration: explode the old single "Alcaldía de Medellín" parrilla row (P15)
     // into the 24 club rows (one per IE + formador) from PROJECTS_RAW.
