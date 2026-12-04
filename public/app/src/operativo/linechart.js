@@ -157,7 +157,8 @@ function coberturaDirecta() {
   const maxByInst = {};
   D.records.forEach(r => {
     const inst = r.institucion || r.proyecto || r.programa || 'N/D';
-    maxByInst[inst] = (maxByInst[inst] || 0) + Math.max(0, ...(r.series || []).map(v => v || 0));
+    const mx = s => Math.max(0, ...(s || []).map(v => v || 0));
+    maxByInst[inst] = (maxByInst[inst] || 0) + (window.asisSumaNiveles && window.asisSumaNiveles(r) ? mx(r.primaria) + mx(r.secundaria) : mx(r.series));
   });
   const c = window.coberturaPorActividad(D.records, 'series');
   return {

@@ -348,6 +348,12 @@ function asisNivelContenido(r, universo) {
   return hay ? regla.nivel : null;
 }
 window.asisNivelContenido = asisNivelContenido;
+/* ¿Renglón con grupos distintos de primaria y secundaria? (window.ASIS_SUMA_NIVELES) */
+function asisSumaNiveles(r) {
+  const nk = v => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+  return (window.ASIS_SUMA_NIVELES || []).some(c => nk(c.institucion) === nk(r.institucion) && nk(c.actividad) === nk(r.actividad) && nk(c.programa) === nk(r.programa));
+}
+window.asisSumaNiveles = asisSumaNiveles;
 
 /* `universo` (opcional): dónde buscar la actividad que contiene a otra; por
    defecto, los mismos renglones. Las barras por programa pasan todos los
@@ -367,7 +373,9 @@ window.coberturaPorActividad = function (records, campo, universo) {
     const cont = deEstudiantes ? asisNivelContenido(r, U) : null;
     let serie = r[k] || [];
     if (cont && k === cont) serie = [];else if (cont && k === 'series') serie = serie.map((v, i) => (v || 0) - ((r[cont] || [])[i] || 0));
-    const m = Math.max(0, ...serie.map(v => v || 0));
+    const maxDe = s => Math.max(0, ...(s || []).map(v => v || 0));
+    // Grupos distintos por nivel: máx. de primaria + máx. de secundaria.
+    const m = k === 'series' && !cont && asisSumaNiveles(r) ? maxDe(r.primaria) + maxDe(r.secundaria) : maxDe(serie);
     total += m;
     if (m > 0) inst.add(r.institucion);
   });

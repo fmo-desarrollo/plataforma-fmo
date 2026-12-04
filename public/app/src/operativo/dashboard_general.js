@@ -18,8 +18,10 @@ function MODashboardGeneral({
   })).sort((a, b) => b.value - a.value);
   const intensity = window.programIntensity(data.projects);
   const asis = window.asisTotales ? window.asisTotales() : window.ASISTENCIA_TOTALS || {};
-  // Cobertura directa por programa: misma regla que el KPI (máximo semanal de
-  // cada actividad, sumado; TeachLabs no cuenta). Las barras suman el total.
+  // Cobertura directa por programa: máximo semanal de cada actividad, sumado;
+  // TeachLabs no cuenta. Cada programa cuenta a TODOS sus estudiantes (03-12-2026):
+  // los que también están en otro programa (ASIS_CONTENIDOS) se descuentan solo
+  // del total, así que las barras pueden sumar más que el total.
   const estProg = (() => {
     const D = window.asistenciaEfectiva ? window.asistenciaEfectiva() : window.ASISTENCIA_DATA || {
       records: []
@@ -32,7 +34,7 @@ function MODashboardGeneral({
     const rows = Object.entries(por).map(([label, recs]) => ({
       label,
       color: (PROGRAM_META[label] || {}).color || '#888',
-      value: window.coberturaPorActividad(recs, 'series', D.records).total
+      value: window.coberturaPorActividad(recs, 'series').total
     })).filter(x => x.value > 0).sort((a, b) => b.value - a.value);
     const tot = rows.reduce((a, x) => a + x.value, 0) || 1;
     return rows.map(x => ({
@@ -44,6 +46,8 @@ function MODashboardGeneral({
   })();
   const estTotal = asis.directos || estProg.reduce((a, x) => a + x.value, 0);
   const estMax = Math.max(1, ...estProg.map(x => x.value));
+  // Estudiantes contados en dos programas (ver ASIS_CONTENIDOS): suman en cada barra, una vez en el total.
+  const estCompartidos = Math.max(0, estProg.reduce((a, x) => a + x.value, 0) - estTotal);
   const JORNADA = window.JORNADA_SEMANAL || 42;
   const profHours = data.profesionales.map(p => {
     const base = Object.values(window.defaultHoursFor(p.rol)).reduce((s, v) => s + v, 0);
@@ -229,7 +233,7 @@ function MODashboardGeneral({
     style: {
       marginTop: 10
     }
-  }, "M\xE1ximo semanal de cada actividad (club, bootcamp, clase), sumado, seg\xFAn la parrilla de asistencia. TeachLabs no suma: forma docentes. Las barras suman exactamente el total.")));
+  }, "M\xE1ximo semanal de cada actividad (club, bootcamp, clase), sumado, seg\xFAn la parrilla de asistencia. TeachLabs no suma: forma docentes. ", estCompartidos > 0 ? `Cada programa cuenta a todos sus estudiantes; ${estCompartidos.toLocaleString('es-CO')} participan en dos programas y en el total se cuentan una sola vez.` : 'Las barras suman exactamente el total.')));
 }
 Object.assign(window, {
   MODashboardGeneral
